@@ -108,7 +108,11 @@ fn Drawing::expand_world_selected(
   let warnings = self.warnings.copy()
   let entities = match selection {
     Some(selected) => {
-      let decoded = parse_records(selected.records[:], selected.warnings)
+      let decoded = parse_records(
+        selected.records[:],
+        selected.warnings,
+        scope=Some(selected.scope),
+      )
       warnings.append(selected.warnings)
       decoded
     }

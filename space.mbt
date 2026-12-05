@@ -197,7 +197,11 @@ fn Drawing::classify_space(
     )
   }
   {
-    records,
+    records: if records.is_empty() {
+      self.stored_paper_layout(scope, owners, warnings)
+    } else {
+      records
+    },
     scope,
     warnings,
     counts: { model: model_count, paper: paper_count, unknown: unknown_count, },
@@ -253,4 +257,55 @@ fn Drawing::register_named_layouts(
       }
     }
   }
+}
+
+///|
+/// Other paper layouts can be stored as layout-owned BLOCK records. Only use
+/// this storage when ENTITIES did not already supply the requested layout.
+fn Drawing::stored_paper_layout(
+  self : Drawing,
+  scope : EntitySpace,
+  owners : Map[String, EntitySpace],
+  warnings : Array[String],
+) -> Array[Record] {
+  guard scope is PaperSpace(_) && self.section("BLOCKS") is Some(blocks) else {
+    return []
+  }
+  let input = blocks.records
+  let mut found : Array[Record]? = None
+  let mut i = 0
+  while i < input.length() {
+    let header = input[i]
+    i += 1
+    if header.kind != "BLOCK" {
+      continue
+    }
+    let start = i
+    while i < input.length() &&
+          input[i].kind != "BLOCK" &&
+          input[i].kind != "ENDBLK" {
+      i += 1
+    }
+    let name = header.get_string(2).to_upper()
+    guard layout_block_space(name) is Some(PaperSpace(_)) else { continue }
+    let effective = match layout_owner(header, owners) {
+      Some(space) => space
+      None =>
+        if name == "$PAPER_SPACE" || name == "*PAPER_SPACE" {
+          PaperSpace("")
+        } else {
+          UnknownSpace
+        }
+    }
+    if same_check_space(scope, effective) {
+      if found is Some(_) {
+        warnings.push(
+          "多个布局块指向同一纸空间；无法确定预览来源",
+        )
+        return []
+      }
+      found = Some(input[start:i].to_owned())
+    }
+  }
+  found.unwrap_or([])
 }

@@ -1,5 +1,6 @@
 # 12 月证据索引
 
+- [十二月项目说明](submission.md)
 - [失败基线与修复前后 SVG](baseline.md)
 - [空间范围、独立对照及模型许可](../../examples/space-validation/README.md)
 - [专项测试源码](../../space_wbtest.mbt)

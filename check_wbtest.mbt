@@ -72,7 +72,7 @@ test "零长度线段被报出" {
 
 ///|
 test "冻结图层上的实体给提示" {
-  // 实体画在冻结图层上不一定有问题（可能是辅助线），所以是 Info
+  // 冻结层保留图层提示。整图没有参与检查的轮廓时，另报覆盖警告。
   let d = drawing_utf8(
     "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n" +
     "0\nLAYER\n100\nAcDbLayerTableRecord\n2\n辅助\n70\n1\n62\n7\n" +
@@ -83,8 +83,10 @@ test "冻结图层上的实体给提示" {
   )
   let r = d.check({ tol: 0.01, min_gap: 0.0, })
   assert_eq(r.count(Info), 1)
-  assert_eq(r.count(Warn), 0)
+  assert_eq(r.count(Warn), 1)
   assert_true(first_of(r, "图层").unwrap().message.contains("冻结"))
+  assert_true(first_of(r, "检查覆盖") is Some(_))
+  assert_false(r.passes_strict())
 }
 
 ///|
@@ -167,7 +169,7 @@ test "不同图层不串链" {
 
 ///|
 test "关闭图层上的缺口不报" {
-  // 不切的图层不查闭合（图层检查里会提示它是关闭的）
+  // 关闭层不参与闭合，这份图的严格结果因无有效轮廓而失败。
   let d = drawing_utf8(
     "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n" +
     "0\nLAYER\n100\nAcDbLayerTableRecord\n2\n废\n70\n0\n62\n-7\n" +
@@ -177,8 +179,11 @@ test "关闭图层上的缺口不报" {
     "0\nENDSEC\n0\nEOF\n",
   )
   let r = d.check({ tol: 0.001, min_gap: 0.0, })
-  assert_eq(r.count(Warn), 0)
+  assert_eq(r.count(Warn), 1)
   assert_eq(r.count(Info), 1)
+  assert_true(first_of(r, "轮廓闭合") is None)
+  assert_true(first_of(r, "检查覆盖") is Some(_))
+  assert_false(r.passes_strict())
 }
 
 ///|

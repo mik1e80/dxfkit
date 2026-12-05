@@ -374,3 +374,56 @@ test "known owner table with dangling owner keeps entity scope unknown" {
   assert_eq(drawing.space_counts().unknown, 4)
   assert_false(drawing.check(space_options()).passes_strict())
 }
+
+///|
+test "an inactive paper layout stored in BLOCKS previews separately" {
+  let prefix = "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nBLOCK_RECORD\n" +
+    "0\nBLOCK_RECORD\n5\n22\n100\nAcDbBlockTableRecord\n2\n*Paper_Space0\n" +
+    "0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nOBJECTS\n" +
+    "0\nLAYOUT\n5\nA2\n100\nAcDbLayout\n1\nSheet Y\n330\n22\n0\nENDSEC\n" +
+    "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n330\n22\n2\n*Paper_Space0\n10\n0\n20\n0\n" +
+    space_line(0, 80, 20, 80) +
+    "0\nENDBLK\n0\nENDSEC\n"
+  let drawing = space_fixture(space_box(), prefix~)
+  assert_eq(drawing.expand_model(0.05).placed.length(), 4)
+  let other_sheet = drawing.to_space_svg(0.05, PaperSpace("Sheet Y"))
+  assert_true(other_sheet.contains("0,80 20,80"))
+  assert_false(drawing.to_space_svg(0.05, ModelSpace).contains("0,80 20,80"))
+}
+
+///|
+test "paper geometry remains irrelevant across deterministic perturbations" {
+  let model = space_box()
+  let opt = { tol: 0.05, min_gap: 3.0, }
+  let expected = space_fixture(model).check(opt).to_text()
+  for n in 0..<48 {
+    let a = n * 17 % 107
+    let b = n * 31 % 67
+    let paper = space_line(a, b, 107 - a, 67 - b, fields="67\n1\n")
+    let body = if n % 2 == 0 { model + paper } else { paper + model }
+    assert_eq(space_fixture(body).check(opt).to_text(), expected)
+  }
+}
+
+///|
+test "model geometry candidate budget exhaustion cannot be hidden by a paper outline" {
+  let d = space_fixture(space_box() + space_box(fields="67\n1\n"))
+  let r = d.check_with_budget(space_options(), { max_candidates: 1, })
+  assert_true(
+    r.findings.any(f => f.message.contains("几何候选对达到资源上限")),
+  )
+  assert_false(r.passes_strict())
+}
+
+///|
+test "transitive tolerance grouping with multi-endpoint ambiguity does not pass" {
+  let d = space_fixture(
+    "0\nLINE\n8\nCUT\n10\n0\n20\n0\n11\n10\n21\n0\n" +
+    "0\nLINE\n8\nCUT\n10\n10.04\n20\n0\n11\n10\n21\n10\n" +
+    "0\nLINE\n8\nCUT\n10\n10.08\n20\n0\n11\n0\n21\n10\n" +
+    space_line(0, 10, 0, 0),
+  )
+  let r = d.check(space_options())
+  assert_true(r.findings.any(f => f.check == "轮廓连接"))
+  assert_false(r.passes_strict())
+}
