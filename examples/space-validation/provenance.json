@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "file": "models/01-paper-masks-model-gap.dxf",
+      "source": "project-authored",
+      "license": "Apache-2.0",
+      "sha256": "6d9fb45a6d25e3ed360417178c9dd83b2414c4d9e18f94f87fae4e0b08913c21"
+    },
+    {
+      "file": "models/02-layout-and-shared-inserts.dxf",
+      "source": "ezdxf 1.4.4, project-authored drawing",
+      "license": "Apache-2.0",
+      "sha256": "d93454ed3e1edf4b3a9da923a6645d1660a079148bb6fd2805023a5921c76336"
+    },
+    {
+      "file": "models/03-bricscad-v20-r12-mixed-spaces.dxf",
+      "source": "BricsCAD V20.1.08.74241 native DxfOut, project-authored drawing",
+      "license": "Apache-2.0",
+      "sha256": "c72d728a69e6fa2171bc956d1101bf85df98c2b9de3dcc8a8c34d7386209c502"
+    }
+  ]
+}

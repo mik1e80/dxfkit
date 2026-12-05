@@ -3,6 +3,7 @@
 - [十二月项目说明](submission.md)
 - [失败基线与修复前后 SVG](baseline.md)
 - [空间范围、独立对照及模型许可](../../examples/space-validation/README.md)
+- [四十项验收场景矩阵](cases.md)
 - [专项测试源码](../../space_wbtest.mbt)
 - [验收条件](acceptance-criteria.md)
 - [CI 与下载验证](https://github.com/mik1e80/dxfkit/actions)

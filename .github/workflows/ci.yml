@@ -56,6 +56,9 @@ jobs:
           _build/space-oracle-env/bin/python -m pip install ezdxf==1.4.4
           _build/space-oracle-env/bin/python examples/space-validation/oracle.py > _build/space-oracle.json
           cat _build/space-oracle.json
+      - name: 汇总十二月技术验收证据
+        if: github.event.inputs.validation == 'full'
+        run: node scripts/verify-december.cjs
       - name: 保存同提交验证记录
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -68,6 +71,7 @@ jobs:
             _build/submission-evidence.json
             _build/resource-benchmark.txt
             _build/space-oracle.json
+            _build/december-verification.json
             web/dist/release.json
             output/pdf/dxfkit-submission-one-page.pdf
             docs/corpus-validation.json

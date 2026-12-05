@@ -352,8 +352,9 @@ test "nested blocks cannot add paper-owned geometry to a model-space instance" {
 test "signed transforms and non-default insert OCS keep the scoped model result" {
   let blocks = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nPART\n10\n0\n20\n0\n" +
     space_box() +
-    "0\nENDBLK\n0\nENDSEC\n"
-  let model = "0\nINSERT\n2\nPART\n8\nCUT\n10\n10\n20\n20\n41\n-1\n50\n90\n210\n0\n220\n0\n230\n-1\n"
+    "0\nENDBLK\n0\nBLOCK\n2\nOUTER\n10\n0\n20\n0\n" +
+    "0\nINSERT\n2\nPART\n8\n0\n10\n0\n20\n0\n0\nENDBLK\n0\nENDSEC\n"
+  let model = "0\nINSERT\n2\nOUTER\n8\nCUT\n10\n10\n20\n20\n41\n-1\n50\n90\n210\n0\n220\n0\n230\n-1\n"
   let paper = "0\nINSERT\n2\nPART\n8\nCUT\n67\n1\n10\n0\n20\n0\n"
   let drawing = space_fixture(model + paper, prefix=blocks)
   let expansion = drawing.expand_model(0.05)
@@ -426,4 +427,27 @@ test "transitive tolerance grouping with multi-endpoint ambiguity does not pass"
   let r = d.check(space_options())
   assert_true(r.findings.any(f => f.check == "轮廓连接"))
   assert_false(r.passes_strict())
+}
+
+///|
+test "a T-junction at shared endpoints remains a strict failure" {
+  let body = space_line(0, 0, 10, 0) +
+    space_line(10, 0, 20, 0) +
+    space_line(10, 0, 10, 10)
+  let report = space_fixture(body).check(space_options())
+  assert_true(report.findings.any(f => f.check == "轮廓连接"))
+  assert_false(report.passes_strict())
+}
+
+///|
+test "a nonfinite model coordinate cannot hide behind a valid contour in another space" {
+  for bad in ["NaN", "Infinity", "-Infinity"] {
+    let model = "0\nLINE\n8\nCUT\n10\n0\n20\n0\n11\n" + bad + "\n21\n1\n"
+    let drawing = space_fixture(model + space_box(fields="67\n1\n"))
+    assert_false(
+      drawing.expand_model(0.05).placed.any(p => p.flat is Outline(..)),
+    )
+    assert_true(drawing.check(space_options()).has_incomplete_checks())
+    assert_false(drawing.check(space_options()).passes_strict())
+  }
 }

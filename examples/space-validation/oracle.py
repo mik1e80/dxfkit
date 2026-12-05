@@ -1,4 +1,5 @@
 """Compare DXF space membership with an independent ezdxf 1.4.4 reader."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -13,6 +14,7 @@ FILES = (
     "examples/space-validation/models/01-paper-masks-model-gap.dxf",
     "testdata/ezdxf/viewports.dxf",
     "examples/cad-ocs/qcad-array-pro.dxf",
+    "examples/space-validation/models/03-bricscad-v20-r12-mixed-spaces.dxf",
 )
 
 GENERATED = "examples/space-validation/models/02-layout-and-shared-inserts.dxf"
@@ -80,6 +82,11 @@ def verify_generated_layouts():
 
 def run():
     assert ezdxf.__version__ == "1.4.4"
+    origin = Path(__file__).parent
+    manifest = json.loads((origin / "provenance.json").read_text(encoding="utf-8"))
+    for entry in manifest["cases"]:
+        assert entry["license"] == "Apache-2.0"
+        assert hashlib.sha256((origin / entry["file"]).read_bytes()).hexdigest() == entry["sha256"]
     observed = []
     for name in FILES:
         document = ezdxf.readfile(ROOT / name)
@@ -90,7 +97,8 @@ def run():
         counts = tuple(map(int, re.findall(r"\d+", result.stdout)))
         assert counts == (len(model), len(paper), 0), (name, counts)
         row = {"file": name, "format": document.dxfversion, "model": len(model), "paper": len(paper), "unknown": 0}
-        if name == FILES[0]:
+        if name in (FILES[0], FILES[-1]):
+            assert document.dxfversion == "AC1009"
             assert len(model) == 3 and len(paper) == 1
             assert all(entity.dxftype() == "LINE" for entity in model + paper)
             endpoints = {}

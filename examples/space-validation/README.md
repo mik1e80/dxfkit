@@ -16,3 +16,11 @@ python examples/space-validation/oracle.py
 ```
 
 独立 Python 验证的依赖为 MIT 许可的 ezdxf 1.4.4，仅用于验证。最小模型、ezdxf 语料和 QCAD 原件分别实测为模型/纸空间 3/1、17/19 和 1/1。最小模型还独立计算开口端点 `(0,0,0)` 与 `(0,60,0)`，严格退出码为 1。该验证覆盖实体归属和这个反例的开口，完整 CAD 布局视觉呈现、复杂纸空间投影和整图加工几何超出验证范围。
+
+## BricsCAD 原生 AC1009 重放
+
+[原生混合空间图](models/03-bricscad-v20-r12-mixed-spaces.dxf)在 BricsCAD V20.1.08（20.1.08.74241，Windows x64 简体中文版）内创建。项目自建三条模型 LINE 和一条纸空间 LINE，同用 CUT 图层。通过 [生成命令](SpaceFixture.cs) 在独立 CAD 数据库中写入，再调用 `DxfOut(path, 16, DwgVersion.AC1009)` 原样导出。图纸及命令采用 Apache-2.0。BricsCAD 和 SDK 按厂商许可，仓库无需分发厂商组件。原始文件哈希见[来源清单](provenance.json)。
+
+在 BricsCAD V20 SDK 下引用 TD_Mgd.dll、BrxMgd.dll 编译 SpaceFixture.cs，在空白图纸用 NETLOAD 加载并运行 DXFKITSPACEFIXTURE。导出在程序集目录，或用启动进程的 DXFKIT_SPACE_EXPORT_DIR 指定目录。
+
+ezdxf 1.4.4 核验 3 条模型线、1 条纸空间线和两个开口端点。dxfkit 严格退出 1，报告 1 处开口。
