@@ -32,3 +32,6 @@ examples/r12-semantics/*.ttf binary
 examples/r12-semantics/*.shx binary
 examples/r12-semantics/legacy-cad/*.dxf -text -whitespace
 examples/r12-semantics/legacy-cad/*.csv text eol=lf
+
+# Preserve December regression input bytes for provenance and replay.
+examples/space-validation/models/*.dxf -text

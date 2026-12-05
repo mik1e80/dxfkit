@@ -8,7 +8,7 @@
 
 | 模型组 | 来源/许可与追溯 | 可复核的预期与验证边界 |
 | --- | --- | --- |
-| [47份外部DXF](corpus-validation.md) | ezdxf测试语料，MIT；[逐文件路径/哈希](../testdata/ezdxf/MANIFEST.json)，历史上游commit/blob未知 | 读取、实体、展开和告警回归；整图独立几何真值仍为0/47，不叫47张标准兼容认证 |
+| [47份外部DXF](corpus-validation.md) | ezdxf测试语料，MIT；[逐文件路径/哈希](../testdata/ezdxf/MANIFEST.json)，原始下载版本未留档，固定上游匹配快照已记录 | 读取、实体、展开和告警回归；整图独立几何真值仍为0/47，不叫47张标准兼容认证 |
 | [六份AC1009设计模型](../examples/r12-validation/README.md) | 项目自建，Apache-2.0；[来源/设计/哈希](../examples/r12-validation/provenance.json)及[专用许可](../examples/r12-validation/LICENSE.md) | 独立设计运算核对22实例、132坐标分量；已保存实际TSV不冒充独立预期 |
 | [第三方阵列专项](../examples/r12-validation/EXTERNAL.md) | 复用上述MIT语料；不改成项目自建 | 25个FLAG、100个WCS顶点及圆采样的局部验证；ezdxf格式审计与数学对照分别说明 |
 | [十类参数模型](../examples/model-validation/README.md) | 项目自建DXF/参考CSV/SVG，Apache-2.0；生成器、expected.json和实际结果均在该目录 | 正常与故意错误输入、尺寸/端点/面积/方向/告警的断言；自建公式与库输出比较不等于第三方CAD认证 |

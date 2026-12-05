@@ -16,8 +16,13 @@ pub fn analyze(file_base64 : String, min_gap : Double, tol : Double) -> String {
     Ok(data) => data
     Err(msg) =>
       return (
-        { "report": "读不了：" + msg, "svg": "", "error": msg, "unit": "" } :
-        Json).stringify()
+        {
+          "report": "读不了：" + msg,
+          "svg": "",
+          "error": msg,
+          "unit": "",
+          "strictPass": false,
+        } : Json).stringify()
   }
   let drawing = @dxfkit.build_drawing(@dxfkit.scan_tags(data))
   let result = drawing.analyze({ tol, min_gap, })
@@ -26,11 +31,23 @@ pub fn analyze(file_base64 : String, min_gap : Double, tol : Double) -> String {
   } else {
     ""
   }
+  let counts = drawing.space_counts()
+  let scope = if counts.paper > 0 || counts.unknown > 0 {
+    counts.to_text() + "\n"
+  } else {
+    ""
+  }
   let report = "单位声明：\{result.unit}；坐标及阈值使用图纸原始单位，请先确认。\n" +
+    scope +
     result.report.to_text()
   (
-    { "report": report, "svg": result.svg, "error": error, "unit": result.unit } :
-    Json).stringify()
+    {
+      "report": report,
+      "svg": result.svg,
+      "error": error,
+      "unit": result.unit,
+      "strictPass": result.report.passes_strict(),
+    } : Json).stringify()
 }
 
 ///|
@@ -53,7 +70,11 @@ pub fn check(file_base64 : String, min_gap : Double) -> String {
 #export_name("svg")
 pub fn svg(file_base64 : String, tol : Double) -> String {
   match decode(file_base64) {
-    Ok(data) => @dxfkit.build_drawing(@dxfkit.scan_tags(data)).to_svg(tol)
+    Ok(data) =>
+      @dxfkit.build_drawing(@dxfkit.scan_tags(data)).to_space_svg(
+        tol,
+        ModelSpace,
+      )
     Err(_) => ""
   }
 }

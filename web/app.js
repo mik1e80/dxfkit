@@ -135,7 +135,8 @@ function startAnalysis(payload, name) {
         (result.svg !== "" && !result.svg.startsWith("<svg"))) {
         showError("检查器返回了无效结果，请重试。");
       } else {
-        document.getElementById("report").textContent = result.report;
+        document.getElementById("report").textContent =
+          `严格判定：${result.strictPass ? "通过" : "未通过"}\n${result.report}`;
         const preview = document.getElementById("preview");
         if (result.svg) preview.innerHTML = result.svg;
         else preview.textContent = result.error;

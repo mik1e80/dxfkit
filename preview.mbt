@@ -210,3 +210,19 @@ fn write_svg_points(sb : SvgWriter, points : Array[Vec2]) -> Unit {
     i = i + 1
   }
 }
+
+///|
+/// Render one space using the same model selection as analyze and check.
+pub fn Drawing::to_space_svg(
+  self : Drawing,
+  tol : Double,
+  space : EntitySpace,
+) -> String {
+  let selected = self.classify_space(scope=space)
+  let world = self.expand_world_selected(
+    tol,
+    expansion_limits(),
+    Some(selected),
+  )
+  self.svg_from_expansion(project_expansion(world, tol))
+}

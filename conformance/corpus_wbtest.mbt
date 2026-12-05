@@ -375,6 +375,17 @@ test "语料加工检查：锚点" {
       path.has_suffix("uncommon.dxf") ||
       path.has_suffix("wipeout_door.dxf")
     assert_eq(r.findings.any(f => f.check == "轮廓连接"), branch_source)
+    let cross_source = [
+      "images.dxf", "insert_bricscad_level_1.dxf", "mtext_complex_inline_codes.dxf",
+      "multi_insert_with_attribs.dxf", "text.dxf", "text_alignments.dxf", "text_fonts.dxf",
+      "text_mirror_shx_font.dxf", "text_mirror_true_type_font.dxf", "text_negative_extrusion.dxf",
+      "text_oblique_rotate.dxf", "text_stacked_shx_font.dxf", "text_stacked_true_type_font.dxf",
+      "uncommon.dxf", "viewports.dxf", "wipeout_door.dxf", "wipeout_random.dxf",
+      "xclip.dxf",
+    ].any(name => path.has_suffix("/" + name) || path.has_suffix("\\" + name))
+    if r.findings.any(f => f.check == "轮廓交叉") != cross_source {
+      fail("Unexpected crossing audit for \{path}")
+    }
     if path.has_suffix("multi_insert_with_attribs.dxf") {
       assert_false(r.findings.any(f => f.check == "自相交"))
       assert_true(r.to_text().contains("25 处轮廓没闭合"))
@@ -409,8 +420,8 @@ test "语料加工检查：锚点" {
     }
   }
   assert_eq(fatal, 1)
-  // Four endpoint graphs contain branches formerly hidden by greedy chaining.
-  assert_eq(warn, 157)
+  // Crossings between distinct selected entities and exclusion of paper paths change this count.
+  assert_eq(warn, 168)
   assert_eq(info, 1)
 }
 

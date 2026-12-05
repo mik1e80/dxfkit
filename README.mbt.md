@@ -2,6 +2,10 @@
 
 **MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库**。本文对应模块版本 0.2.1。通过 Mooncakes 使用时请安装与本文同版本的依赖；从 GitHub 使用时请检出对应源码提交。当前结构诊断、自交接触容差和版本迁移见[本轮记录](docs/resubmission-20261027.md)；安装、CLI和版本区别见[README](README.md)。
 
+## 模型与纸空间
+
+开发分支的检查和联合分析默认在展开前选择模型空间。用 `Drawing::space_counts()` 查看模型、纸空间及不明确的记录数量，用 `Drawing::to_space_svg(tol, PaperSpace(layout))` 单独预览一个纸空间。普通展开仍可用于访问整份图纸。严格结果可调用 `Report::passes_strict()`。
+
 ## R12 读取和 WCS
 
 `Report::status()` 区分完成、完成且有发现、检查不完整和参数错误。`Finding::diagnostic()` 提供稳定类别、级别和消息，`InputOrExpansion` 汇总既有输入和展开警告。

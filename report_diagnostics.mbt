@@ -120,7 +120,7 @@ pub fn Drawing::check_with_budgets(
   }
   self.check_expansion(
     opt,
-    self.expand_with_limits(opt.tol, expansion),
+    self.expand_model_with_limits(opt.tol, expansion),
     budget=geometry,
   )
 }
@@ -156,6 +156,20 @@ pub fn Drawing::check_with_tolerances(
       ],
     }
   }
-  let world = self.expand_world(tolerances.curve)
-  self.check_expansion(opt, project_expansion(world, tolerances.plane))
+  let world = self.expand_world_selected(
+    tolerances.curve,
+    expansion_limits(),
+    Some(self.classify_space()),
+  )
+  self.check_expansion(
+    opt,
+    project_expansion(world, tolerances.plane),
+    curve_error=tolerances.curve,
+  )
+}
+
+///|
+/// A strict pass requires a complete report with no warnings or fatal findings.
+pub fn Report::passes_strict(self : Report) -> Bool {
+  !self.has_fatal() && !self.has_incomplete_checks() && self.count(Warn) == 0
 }

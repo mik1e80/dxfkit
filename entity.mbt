@@ -450,6 +450,7 @@ pub fn parse_entities(section : Section) -> Entities {
 fn parse_records(
   records : ArrayView[Record],
   warnings : Array[String],
+  scope~ : EntitySpace? = None,
 ) -> Array[Entity] {
   let entities : Array[Entity] = []
   let mut i = 0
@@ -461,6 +462,14 @@ fn parse_records(
       break
     }
     let record = records[i]
+    if scope is Some(space) &&
+      resolve_space(record, Some(space)) is UnknownSpace {
+      warnings.push(
+        "块内实体 \{record.kind} 的空间标志与实例冲突；已排除，检查不完整",
+      )
+      i += 1
+      continue
+    }
     if !valid_numeric_tags(record) {
       warnings.push(
         "\{record.kind} 数值字段类型错误；保留记录，不生成猜测几何",
@@ -475,9 +484,19 @@ fn parse_records(
       while j < records.length() && records[j].kind == "VERTEX" {
         j = j + 1
       }
-      match parse_polyline_entity(record, records[i + 1:j], warnings) {
-        Some(e) => entities.push(e)
-        None => ()
+      let incompatible = scope is Some(space) &&
+        records[i + 1:j].any(child => {
+          resolve_space(child, Some(space)) is UnknownSpace
+        })
+      if incompatible {
+        warnings.push(
+          "块内 POLYLINE 顶点的空间标志与实例冲突；已排除，检查不完整",
+        )
+      } else {
+        match parse_polyline_entity(record, records[i + 1:j], warnings) {
+          Some(e) => entities.push(e)
+          None => ()
+        }
       }
       if j < records.length() && records[j].kind == "SEQEND" {
         j = j + 1
@@ -1080,6 +1099,11 @@ pub fn Drawing::entities(self : Drawing) -> Entities {
 /// 解析 BLOCKS 段：每个 `BLOCK` 到 `ENDBLK` 之间的记录就是块的内容，
 /// 走和 ENTITIES 段同一套翻译（`parse_records`）。
 pub fn parse_blocks(section : Section) -> Blocks {
+  parse_selected_blocks(section, scope=None)
+}
+
+///|
+fn parse_selected_blocks(section : Section, scope~ : EntitySpace?) -> Blocks {
   let blocks : Array[Block] = []
   let warnings : Array[String] = []
   let records = section.records
@@ -1104,7 +1128,7 @@ pub fn parse_blocks(section : Section) -> Blocks {
     }
     if name == "" {
       warnings.push("BLOCK 没有名字，已跳过")
-    } else {
+    } else if scope is None || layout_block_space(name) is None {
       let base = match head.point(0) {
         Some(p) => p
         // 基点缺失按原点处理并记一条——块的内容至少要看得见
@@ -1115,7 +1139,7 @@ pub fn parse_blocks(section : Section) -> Blocks {
           Vec3::zero()
         }
       }
-      let entities = parse_records(records[i + 1:j], warnings)
+      let entities = parse_records(records[i + 1:j], warnings, scope~)
       blocks.push({ name, base, entities, })
     }
     if j < records.length() && records[j].kind == "ENDBLK" {

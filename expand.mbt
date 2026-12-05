@@ -62,6 +62,7 @@ priv struct ExpandCtx {
   mut visits : Int32
   mut points : Int32
   mut stopped : Bool
+  scoped : Bool
 }
 
 ///|
@@ -82,6 +83,16 @@ pub fn Drawing::expand_world_with_limits(
   tol : Double,
   limits : ExpandLimits,
 ) -> WorldExpansion {
+  self.expand_world_selected(tol, limits, None)
+}
+
+///|
+fn Drawing::expand_world_selected(
+  self : Drawing,
+  tol : Double,
+  limits : ExpandLimits,
+  selection : SpaceSelection?,
+) -> WorldExpansion {
   if !positive_tolerance(tol) {
     return {
       placed: [],
@@ -94,10 +105,25 @@ pub fn Drawing::expand_world_with_limits(
       warnings: ["展开资源预算必须为正整数；检查不完整"],
     }
   }
-  let es = self.entities()
-  let blocks = self.blocks()
   let warnings = self.warnings.copy()
-  warnings.append(es.warnings)
+  let entities = match selection {
+    Some(selected) => {
+      let decoded = parse_records(selected.records[:], selected.warnings)
+      warnings.append(selected.warnings)
+      decoded
+    }
+    None => {
+      let decoded = self.entities()
+      warnings.append(decoded.warnings)
+      decoded.entities
+    }
+  }
+  let blocks = if selection is Some(selected) &&
+    self.section("BLOCKS") is Some(section) {
+    parse_selected_blocks(section, scope=Some(selected.scope))
+  } else {
+    self.blocks()
+  }
   warnings.append(blocks.warnings)
   let index : Map[String, Block] = Map([])
   let duplicates : Map[String, Bool] = Map([])
@@ -118,9 +144,10 @@ pub fn Drawing::expand_world_with_limits(
     visits: 0,
     points: 0,
     stopped: false,
+    scoped: selection is Some(_),
   }
   let placed : Array[WorldPlaced] = []
-  for e in es.entities {
+  for e in entities {
     if ctx.stopped {
       break
     }
@@ -197,6 +224,12 @@ fn expand_entity_world(
         return
       }
       let name = block.to_upper()
+      if ctx.scoped && layout_block_space(name) is Some(_) {
+        ctx.warnings.push(
+          "INSERT 引用了布局块「\{block}」；未展开，检查不完整",
+        )
+        return
+      }
       if ctx.duplicates.contains(name) {
         ctx.warnings.push(
           "块名「\{block}」重复，引用含歧义；未展开，检查不完整",
@@ -341,4 +374,22 @@ fn project_expansion(world : WorldExpansion, tol : Double) -> Expansion {
     placed.push({ entity: p.entity, layer: p.layer, flat, })
   }
   { placed, warnings, }
+}
+
+///|
+/// Expand model-space contours within the standard drawing-wide limits.
+pub fn Drawing::expand_model(self : Drawing, tol : Double) -> Expansion {
+  self.expand_model_with_limits(tol, expansion_limits())
+}
+
+///|
+fn Drawing::expand_model_with_limits(
+  self : Drawing,
+  tol : Double,
+  limits : ExpandLimits,
+) -> Expansion {
+  project_expansion(
+    self.expand_world_selected(tol, limits, Some(self.classify_space())),
+    tol,
+  )
 }

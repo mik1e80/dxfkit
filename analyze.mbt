@@ -17,7 +17,7 @@ pub fn Drawing::analyze(self : Drawing, opt : CheckOptions) -> DrawingAnalysis {
       unit: self.declared_unit_label(),
     }
   }
-  let expansion = self.expand(opt.tol)
+  let expansion = self.expand_model(opt.tol)
   {
     report: self.check_expansion(opt, expansion),
     svg: self.svg_from_expansion(expansion),

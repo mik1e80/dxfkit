@@ -131,20 +131,26 @@ pub fn parse_tables(section : Section) -> Tables {
 ///|
 /// 解析一个图层记录。
 fn parse_layer(record : Record) -> Layer {
-  let sub = "AcDbLayerTableRecord"
+  let field = (code : Int32) => {
+    if record.is_legacy() {
+      record.get(code)
+    } else {
+      record.get_in("AcDbLayerTableRecord", code)
+    }
+  }
   // 标志位必须**指定子类**去取——直接 get(70) 拿到的可能是
   // AcDbSymbolTable 里的「表里有多少项」
-  let flags = match record.get_in(sub, 70) {
+  let flags = match field(70) {
     Some(t) => t.value.as_int()
     None => 0
   }
   Layer::{
     name: record.get_string(2),
-    color: match record.get_in(sub, 62) {
+    color: match field(62) {
       Some(t) => t.value.as_int()
       None => 7 // 没写颜色时 DXF 的默认色是 7（白/黑）
     },
-    linetype: match record.get_in(sub, 6) {
+    linetype: match field(6) {
       Some(t) => t.value.as_string()
       None => "CONTINUOUS"
     },

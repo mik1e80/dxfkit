@@ -32,7 +32,7 @@ pub fn Drawing::check_with_budget(
   opt : CheckOptions,
   budget : GeometryBudget,
 ) -> Report {
-  self.check_expansion(opt, self.expand(opt.tol), budget~)
+  self.check_expansion(opt, self.expand_model(opt.tol), budget~)
 }
 
 ///|

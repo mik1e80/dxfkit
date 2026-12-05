@@ -181,11 +181,14 @@ pub fn Drawing::check_with_tolerances(Self, CheckTolerances, Double) -> Report
 pub fn Drawing::declared_unit_label(Self) -> String
 pub fn Drawing::entities(Self) -> Entities
 pub fn Drawing::expand(Self, Double) -> Expansion
+pub fn Drawing::expand_model(Self, Double) -> Expansion
 pub fn Drawing::expand_with_limits(Self, Double, ExpandLimits) -> Expansion
 pub fn Drawing::expand_world(Self, Double) -> WorldExpansion
 pub fn Drawing::expand_world_with_limits(Self, Double, ExpandLimits) -> WorldExpansion
 pub fn Drawing::section(Self, String) -> Section?
+pub fn Drawing::space_counts(Self) -> SpaceCounts
 pub fn Drawing::svg_with_limit(Self, Double, Int32) -> Result[String, SvgError]
+pub fn Drawing::to_space_svg(Self, Double, EntitySpace) -> String
 pub fn Drawing::to_svg(Self, Double) -> String
 
 pub(all) struct DrawingAnalysis {
@@ -223,6 +226,13 @@ pub(all) struct EntityCommon {
   layer : String
   handle : String
   record : Record
+}
+
+#derive(Eq)
+pub(all) enum EntitySpace {
+  ModelSpace
+  PaperSpace(String)
+  UnknownSpace
 }
 
 pub(all) struct ExpandLimits {
@@ -720,6 +730,7 @@ pub(all) struct Report {
 pub fn Report::count(Self, Severity) -> Int32
 pub fn Report::has_fatal(Self) -> Bool
 pub fn Report::has_incomplete_checks(Self) -> Bool
+pub fn Report::passes_strict(Self) -> Bool
 pub fn Report::status(Self) -> CheckStatus
 pub fn Report::to_text(Self) -> String
 pub fn Report::verdict(Self) -> String
@@ -734,6 +745,13 @@ pub(all) enum Severity {
   Warn
   Fatal
 }
+
+pub(all) struct SpaceCounts {
+  model : Int32
+  paper : Int32
+  unknown : Int32
+}
+pub fn SpaceCounts::to_text(Self) -> String
 
 pub(all) struct Subclass {
   name : String

@@ -150,7 +150,7 @@ pub fn Drawing::check(self : Drawing, opt : CheckOptions) -> Report {
     opt.min_gap < 0.0 {
     return self.check_expansion(opt, { placed: [], warnings: [], })
   }
-  self.check_expansion(opt, self.expand(opt.tol))
+  self.check_expansion(opt, self.expand_model(opt.tol))
 }
 
 ///|
@@ -165,7 +165,7 @@ pub fn Drawing::check_with_limits(
     opt.min_gap < 0.0 {
     return self.check_expansion(opt, { placed: [], warnings: [], })
   }
-  self.check_expansion(opt, self.expand_with_limits(opt.tol, limits))
+  self.check_expansion(opt, self.expand_model_with_limits(opt.tol, limits))
 }
 
 ///|
@@ -174,6 +174,7 @@ fn Drawing::check_expansion(
   opt : CheckOptions,
   exp : Expansion,
   budget~ : GeometryBudget = GeometryBudget::default(),
+  curve_error? : Double,
 ) -> Report {
   let tol = opt.tol
   let findings : Array[Finding] = []
@@ -207,11 +208,12 @@ fn Drawing::check_expansion(
   }
   // 已解码不等于已检查几何。不能让未支持实体或空图纸得到无问题结论。
   let unsupported : Array[(String, Int32)] = []
+  let tables = self.section("TABLES").map(parse_tables)
   let mut outlines = 0
   for p in exp.placed {
     match p.flat {
       Outline(points~, ..) =>
-        if points.length() >= 2 {
+        if points.length() >= 2 && !is_uncut_layer(tables, p.layer) {
           outlines = outlines + 1
         }
       _ => ()
@@ -246,10 +248,6 @@ fn Drawing::check_expansion(
   }
   // 文字和图层按图层汇总——不然一份图纸几百条文字会刷屏
   check_texts(exp.placed, findings)
-  let tables = match self.section("TABLES") {
-    Some(t) => Some(parse_tables(t))
-    None => None
-  }
   check_layers(tables, exp.placed, findings)
   let work : CheckWork = {
     remaining: budget.max_candidates,
@@ -259,7 +257,11 @@ fn Drawing::check_expansion(
     check_closure(exp.placed, tables, tol, findings, work)
   }
   if !work.stopped {
-    let segments = index_layer_segments(exp.placed, tables)
+    let segments = index_layer_segments(
+      exp.placed,
+      tables,
+      curve_error.unwrap_or(tol),
+    )
     check_crossings(segments, tol, findings, work)
     if !work.stopped {
       check_min_gap(segments, opt, findings, work)
@@ -502,6 +504,7 @@ priv struct CutSeg {
   max_y : Double
   /// 属于第几条展开几何（数组下标）
   owner : Int32
+  curve_error : Double
   /// 折线里的第几段
   seg : Int32
   /// 折线总段数（判断环绕相邻用）
@@ -515,7 +518,7 @@ priv struct CutSeg {
 /// - **自相交**只算「真正穿过」：交点严格在两段内部。端点相接不算
 ///   （可能是合法的连接点），共线重叠也不在这里报（归重复切割）。
 /// - **重复切割**算共线重叠：同一刀会切两遍，激光会烧焦、铣刀多切一刀。
-/// - 相邻段不参与（正常折线的相邻段本来就首尾相接）。
+/// - 共线重叠也检查相邻段，以捕获反向折返。
 /// - 只在会被切到的图层上查，和闭合检查一个口径。
 fn check_crossings(
   layers : Array[(String, Array[CutSeg])],
@@ -528,6 +531,7 @@ fn check_crossings(
       continue
     }
     let self_crossed : Map[Int32, Bool] = Map([])
+    let mut cross_pairs = 0
     let mut dup_pairs = 0
     let mut dup_len = 0.0
     let mut dup_at = Vec2::zero()
@@ -543,18 +547,21 @@ fn check_crossings(
         let t = segs[j]
         // y 方向粗筛
         if !(t.min_y > s.max_y + tol || s.min_y > t.max_y + tol) {
-          if !(s.owner == t.owner && adjacent_segs(s, t)) {
-            if s.owner == t.owner && proper_cross(s.a, s.b, t.a, t.b, tol) {
+          if !(s.owner == t.owner && adjacent_segs(s, t)) &&
+            proper_cross(s.a, s.b, t.a, t.b, tol) {
+            if s.owner == t.owner {
               self_crossed[s.owner] = true
+            } else {
+              cross_pairs += 1
             }
-            let over = overlap_length(s.a, s.b, t.a, t.b, tol)
-            if over > tol {
-              dup_pairs = dup_pairs + 1
-              dup_len = dup_len + over
-              if !dup_has {
-                dup_at = s.a
-                dup_has = true
-              }
+          }
+          let over = overlap_length(s.a, s.b, t.a, t.b, tol)
+          if over > tol {
+            dup_pairs += 1
+            dup_len += over
+            if !dup_has {
+              dup_at = s.a
+              dup_has = true
             }
           }
         }
@@ -567,6 +574,13 @@ fn check_crossings(
         check: "自相交",
         severity: Warn,
         message: "图层「\{layer}」有 \{self_crossed.length()} 条轮廓自相交，请确认是否符合设计",
+      })
+    }
+    if cross_pairs > 0 {
+      findings.push({
+        check: "轮廓交叉",
+        severity: Warn,
+        message: "图层「\{layer}」有 \{cross_pairs} 对来自不同实体的线段发生内部交叉",
       })
     }
     if dup_pairs > 0 {
@@ -584,6 +598,7 @@ fn check_crossings(
 fn index_layer_segments(
   placed : Array[Placed],
   tables : Tables?,
+  curve_error : Double,
 ) -> Array[(String, Array[CutSeg])] {
   let index : Map[String, Array[CutSeg]] = Map([])
   let layers : Array[(String, Array[CutSeg])] = []
@@ -602,6 +617,12 @@ fn index_layer_segments(
         segs
       }
     }
+    let error = match p.entity.geom {
+      Circle(..) | Arc(..) | Ellipse(..) | Spline(..) => curve_error
+      Polyline(vertices~, ..) if vertices.any(v => v.bulge != 0.0) =>
+        curve_error
+      _ => 0.0
+    }
     let count = if closed { n } else { n - 1 }
     for i in 0..<count {
       let a = points[i]
@@ -614,6 +635,7 @@ fn index_layer_segments(
         min_y: a.y.min(b.y),
         max_y: a.y.max(b.y),
         owner,
+        curve_error: error,
         seg: i,
         count,
         closed,
@@ -743,19 +765,27 @@ fn check_min_gap(
       continue
     }
     let near : Map[Int64, Bool] = Map([])
+    let uncertain : Map[Int64, Bool] = Map([])
+    let max_error = segs.fold(
+      (value : Double, seg) => value.max(seg.curve_error),
+      init=0.0,
+    )
     let mut worst = opt.min_gap
     let mut at = Vec2::zero()
     let mut i = 0
     while i < segs.length() {
       let s = segs[i]
       let mut j = i + 1
-      while j < segs.length() && segs[j].min_x <= s.max_x + opt.min_gap {
+      while j < segs.length() &&
+            segs[j].min_x <= s.max_x + opt.min_gap + s.curve_error + max_error {
         if !work.spend() {
           return
         }
         let t = segs[j]
+        let error = s.curve_error + t.curve_error
+        let search_gap = opt.min_gap + error
         if s.owner != t.owner &&
-          !(t.min_y > s.max_y + opt.min_gap || s.min_y > t.max_y + opt.min_gap) {
+          !(t.min_y > s.max_y + search_gap || s.min_y > t.max_y + search_gap) {
           // 端点相接的（串成一条轮廓的邻居）不算净距问题
           let touching = s.a.distance(t.a) <= tol ||
             s.a.distance(t.b) <= tol ||
@@ -763,13 +793,19 @@ fn check_min_gap(
             s.b.distance(t.b) <= tol
           if !touching {
             let gap = segment_gap(s.a, s.b, t.a, t.b)
-            if gap < opt.min_gap {
+            if gap <= search_gap {
               let a = s.owner.min(t.owner).to_int64()
               let b = s.owner.max(t.owner).to_int64()
-              near[(a << 32) | b] = true
-              if gap < worst {
-                worst = gap
-                at = s.a
+              let pair = (a << 32) | b
+              if gap + error < opt.min_gap {
+                near[pair] = true
+                uncertain.remove(pair)
+                if gap < worst {
+                  worst = gap
+                  at = s.a
+                }
+              } else if gap < search_gap && !near.contains(pair) {
+                uncertain[pair] = true
               }
             }
           }
@@ -777,6 +813,13 @@ fn check_min_gap(
         j = j + 1
       }
       i = i + 1
+    }
+    if uncertain.length() > 0 {
+      findings.push({
+        check: "检查覆盖",
+        severity: Warn,
+        message: "图层「\{layer}」有 \{uncertain.length()} 对实体的净距阈值落在曲线离散误差范围内；请缩小离散容差后复核",
+      })
     }
     if near.length() > 0 {
       findings.push({

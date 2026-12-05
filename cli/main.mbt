@@ -93,6 +93,10 @@ async fn run_check(args : ArrayView[String]) -> Unit {
         }
       }
       i = i + 2
+    } else if args[i] == "--space" &&
+      i + 1 < args.length() &&
+      args[i + 1] == "model" {
+      i += 2
     } else if args[i] == "--strict" {
       strict = true
       i = i + 1
@@ -141,13 +145,13 @@ async fn run_check(args : ArrayView[String]) -> Unit {
   println(
     "────────────────────────────────────────",
   )
+  let counts = drawing.space_counts()
+  if counts.paper > 0 || counts.unknown > 0 {
+    println(counts.to_text())
+  }
   let report = drawing.check({ tol, min_gap, })
   println(report.to_text())
-  if report.has_fatal() ||
-    (
-      strict &&
-      (report.has_incomplete_checks() || report.count(@dxfkit.Warn) > 0)
-    ) {
+  if report.has_fatal() || (strict && !report.passes_strict()) {
     @sys.exit(1)
   } else {
     @sys.exit(0)
@@ -156,6 +160,7 @@ async fn run_check(args : ArrayView[String]) -> Unit {
 
 ///|
 async fn run_svg(args : ArrayView[String]) -> Unit {
+  let mut space : @dxfkit.EntitySpace = ModelSpace
   let mut path = ""
   let mut tol = 0.05
   let mut i = 0
@@ -170,6 +175,16 @@ async fn run_svg(args : ArrayView[String]) -> Unit {
         }
       }
       i = i + 2
+    } else if args[i] == "--space" && i + 1 < args.length() {
+      let name = args[i + 1]
+      space = if name == "model" {
+        ModelSpace
+      } else if name == "paper" {
+        PaperSpace("")
+      } else {
+        PaperSpace(name)
+      }
+      i += 2
     } else if args[i].has_prefix("--") {
       println("未知选项或缺少参数值「\{args[i]}」")
       @sys.exit(2)
@@ -200,7 +215,7 @@ async fn run_svg(args : ArrayView[String]) -> Unit {
       return
     }
   }
-  let svg = @dxfkit.build_drawing(scan).to_svg(tol)
+  let svg = @dxfkit.build_drawing(scan).to_space_svg(tol, space)
   if svg == "" {
     println("无法生成预览：几何数值或资源超出安全范围")
     @sys.exit(1)
@@ -219,8 +234,11 @@ async fn run_svg(args : ArrayView[String]) -> Unit {
 /// 要看几何走 `check` / `svg`——那两个需要整份图纸，是另一条路。
 async fn run_stats(args : ArrayView[String]) -> Unit {
   let mut path = ""
+  let mut by_space = false
   for a in args {
-    if path == "" {
+    if a == "--by-space" {
+      by_space = true
+    } else if path == "" {
       path = a
     } else {
       println("多余的参数「\{a}」")
@@ -231,6 +249,24 @@ async fn run_stats(args : ArrayView[String]) -> Unit {
   if path == "" {
     println("要给一个 DXF 文件：dxfkit stats 图纸.dxf")
     @sys.exit(2)
+    return
+  }
+  if by_space {
+    match scan_file(path) {
+      None => @sys.exit(2)
+      Some(scan) => {
+        let drawing = @dxfkit.build_drawing(scan)
+        let counts = drawing.space_counts()
+        println(counts.to_text())
+        @sys.exit(
+          if counts.unknown > 0 || drawing.warnings.length() > 0 {
+            1
+          } else {
+            0
+          },
+        )
+      }
+    }
     return
   }
   let file = @asyncfs.open(path, mode=@asyncfs.Mode::ReadOnly) catch {
@@ -488,7 +524,9 @@ fn usage() -> Unit {
   println(
     "  dxfkit read <图纸.dxf>  # 读取配置、原始记录数和结构诊断",
   )
-  println("  dxfkit check <图纸.dxf> [--tol 0.05] [--min-gap 0.5] [--strict]")
+  println(
+    "  dxfkit check <图纸.dxf> [--tol 0.05] [--min-gap 0.5] [--space model] [--strict]",
+  )
   println(
     "        加工前检查：轮廓闭合、自相交、重复切割、最小间隙、",
   )
@@ -498,11 +536,13 @@ fn usage() -> Unit {
   println(
     "        --strict 将警告也视为退出码1；0只表示当前检查范围内未触发退出条件",
   )
-  println("  dxfkit svg <图纸.dxf> [--tol 0.05]")
+  println(
+    "  dxfkit svg <图纸.dxf> [--tol 0.05] [--space model|paper|布局名]",
+  )
   println(
     "        把图纸画成 SVG 打到 stdout（重定向存成文件）",
   )
-  println("  dxfkit stats <图纸.dxf>")
+  println("  dxfkit stats <图纸.dxf> [--by-space]")
   println(
     "        流式统计：tag 数、段、版本、编码；不保存完整文件，警告和未完成行仍占内存",
   )

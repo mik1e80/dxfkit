@@ -38,7 +38,6 @@ jobs:
         if: github.event.inputs.validation == 'full'
         run: node scripts/verify-reproduction.cjs --fresh
       - name: 在独立进程核对大图资源边界
-        if: github.event.inputs.validation != 'full'
         run: |
           moon build examples/performance --target native --release --frozen --deny-warn
           benchmark=_build/native/release/build/examples/performance/performance.exe
@@ -47,10 +46,16 @@ jobs:
           timeout --kill-after=5s 45s /usr/bin/time -f 'peak_rss_kib=%M' "$benchmark" > _build/resource-benchmark.txt 2>&1
           cat _build/resource-benchmark.txt
       - name: 重放真实 CAD 的 OCS、阵列和 VIEWPORT 案例
-        if: github.event.inputs.validation != 'full'
         run: |
           sha256sum --check examples/cad-ocs/SHA256SUMS
           moon run examples/cad-ocs/runner --deny-warn
+      - name: 独立复核模型与纸空间预期
+        if: github.event.inputs.validation == 'full'
+        run: |
+          python3 -m venv _build/space-oracle-env
+          _build/space-oracle-env/bin/python -m pip install ezdxf==1.4.4
+          _build/space-oracle-env/bin/python examples/space-validation/oracle.py > _build/space-oracle.json
+          cat _build/space-oracle.json
       - name: 保存同提交验证记录
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -62,6 +67,7 @@ jobs:
             _build/model-validation.json
             _build/submission-evidence.json
             _build/resource-benchmark.txt
+            _build/space-oracle.json
             web/dist/release.json
             output/pdf/dxfkit-submission-one-page.pdf
             docs/corpus-validation.json

@@ -36,9 +36,16 @@ const mutations = [
   { id: 'warn-on-normal-contours', file: 'check.mbt', tests: [checker],
     before: '    check_crossings(segments, tol, findings, work)',
     after: '    check_crossings(segments, tol, findings, work)\n    findings.push({check:"自相交", severity:Warn, message:"injected false positive"})' },
+  { id: 'paper-path-enters-model-check', file: 'space.mbt', tests: ['space_wbtest.mbt'],
+    before: 'if same_check_space(scope, space) {',
+    after: 'if same_check_space(scope, space) || space is PaperSpace(_) {' },
+  { id: 'skip-crossings-between-model-entities', file: 'check.mbt', tests: ['space_wbtest.mbt'],
+    before: 'cross_pairs += 1', after: 'cross_pairs += 0' },
+  { id: 'skip-adjacent-overlap', file: 'check.mbt', tests: ['space_wbtest.mbt'],
+    before: 'if over > tol {', after: 'if over > tol && !(s.owner == t.owner && adjacent_segs(s, t)) {' },
   { id: 'inclusive-clearance-threshold', file: 'check.mbt', tests: [checker],
-    before: 'if gap < opt.min_gap {',
-    after: 'if gap <= opt.min_gap {' },
+    before: 'if gap + error < opt.min_gap {',
+    after: 'if gap + error <= opt.min_gap {' },
 ];
 const tmp = fs.realpathSync(os.tmpdir());
 const work = fs.mkdtempSync(path.join(tmp, 'dxfkit-sensitivity-'));
