@@ -122,7 +122,7 @@
   ],
   "source_sha256_lf": {
     "analyze.mbt": "e5e3f78dd31d7adecd9db26f30112fd87805a79c0b7d1ebf7826fa8be5adec8b",
-    "check.mbt": "f6931a3c63bfc0a5a19c1029e3ab878550a5fd0d9f50cc594df426026688f6c9",
+    "check.mbt": "74a667049592f40157d456d4164df7f29a2c91aee307898d11dcd3cbe57793d5",
     "check_budget.mbt": "23c03e037f355383dbcb7322d719bcadabceba5a1c27cb76606e18bac8bbb377",
     "cli/smoke.cjs": "5eec7e1ee29bf370b8aeea526e697434a71da89727324eab93a399260da05576",
     "codepage.mbt": "39b3bc1194e622c41b46f974a8d552eb7ddd7abeaae0058fdbf7636f40f25c32",
@@ -132,9 +132,9 @@
     "conformance/main.mbt": "f2933f6ecdfa4ad0f7b16988d0a836cf1a920dc42b0b66f1feaa71dccf897295",
     "diagnostic_budget.mbt": "5ee708b1590704c28d5c8892ca51a06253ad6ad5337960b275c08b673cee8c26",
     "entity.mbt": "a8b14f8c1e2b64e3fca2f8706ef659968acc0f5a441b5e81c84d8e3f81212340",
-    "expand.mbt": "245fa314f0dc271019ec37fc56977c92521b5871aff8feafd8d7cfe259118179",
-    "flatten.mbt": "915de11313c91f5b3b528fac1c19f20a4827adc7a2f8fe6312a58e7b2d34e612",
-    "flatten_checked.mbt": "c929bcf1e4de148ff567f19c0d6e5058f78c4f40731b700c40dfaec09cb625de",
+    "expand.mbt": "6168101c27927e8a2741e56fcf2af8538632e89a120410c56edcad375e3488fc",
+    "flatten.mbt": "27bfe7dcbf36af64a5644165c55c8fd07919fb046584a8ac001165a774c14ac9",
+    "flatten_checked.mbt": "33c3d87f0dafaf2185bc9a45575349a16b28eec9134fd33c9db679fbcd18588d",
     "font_bytes.mbt": "43f95910e8be71adad815811ac301a4eee2f80adfdf63ecc5af47f9af01420e7",
     "font_shx.mbt": "e80dfc5707a16900c90c5ae15129ce0aa94c846525012d767b5e37090095d937",
     "font_shx_big.mbt": "20211ad5edcce924eccf69d391f80ca0d6f3edb48b39aed1f2796f707a4b181a",
@@ -170,16 +170,16 @@
     "reader_ascii.mbt": "14ee21352eac1234aa7e170c15237dfbe111a542728180921f187346aeb4dfaf",
     "report_diagnostics.mbt": "7b5526db104e9a5dd080182c4b2203f45f494f251587b43d71f826f637bcc0ed",
     "space.mbt": "1611fb2b8a563f3c64aef45ab970c1be36ea5ba2a851027fd747fb2b3396cdb5",
-    "spline.mbt": "a5819baac39cee443dc6c4ce2ed9b6bec0dad760cee670bf673a3b94d93914e2",
+    "spline.mbt": "12eb6916d8c5fac0d6b58fb765565f98ebb9bf8df19ca791462f9672fd21ac17",
     "stream.mbt": "ffd8bf40c8b53593f9d758e3c97b002ef2e24b4021ac1392d51fba9cad08673a",
     "strict_fields.mbt": "927053b8a0e20b42334fcf263c40f80dadb69eeb517a3bd444630f13c55fc409",
-    "structure.mbt": "1abb6c9c73096870be25b6ead790a5cc10b8308f9cd873200565d39040dca94c",
+    "structure.mbt": "c2b0c5158957df4a7b42127d1c85be41304a9cf386c2abff107c442f7cdc09dc",
     "subclass.mbt": "e8ba6e83ca44fc6a0d1861dbaff9c0e12b25bd96435906c1f12b03c84a27b26e",
     "svg_budget.mbt": "c96b92ec8d54b0767c9ce8ec57452cc41f04afca1ad03fc436b4deb5fcf7cb57",
-    "tables.mbt": "aa7c23fac433226394b88c397a45d3dd224e1a581d118b0eef119e7fc707bd58",
+    "tables.mbt": "050b9772f524c3c834009b52bf368feb2301b65d0678d02fc1bf36bd419b15a0",
     "tag.mbt": "7869f2468063a18c08d6c6e91465ef7774e4326eeb01880e8b746db00fe3cacc",
     "vec.mbt": "9252debba8bd2be2fe66e30b0baecc57665960734f10955c102b3eeca81aefeb",
-    "world_flat.mbt": "4930246fd1576e8561883474a038a986813d24b9242af30a9af0ae0b7c790ceb"
+    "world_flat.mbt": "19eaff5485c941e08594ff062c03cfa0f1a254777ca8a8cba56e28dd5b98d253"
   },
   "summary": {
     "files": 47,
@@ -2350,17 +2350,17 @@
           {
             "category": "轮廓连接",
             "severity": "警告",
-            "message": "图层「image」存在分叉或多重端点连接；不能视为普通闭合环"
+            "message": "图层「IMAGE」存在分叉或多重端点连接；不能视为普通闭合环"
           },
           {
             "category": "轮廓闭合",
             "severity": "警告",
-            "message": "图层「image」上有 5 处非简单闭合环的连通分量（开放或分叉）——端点间距样本 22（(260.6018688536401, 155.6230893456938) 附近）；若用于封闭区域切割，请确认端点连接；开放刀路需按工艺判断"
+            "message": "图层「IMAGE」上有 5 处非简单闭合环的连通分量（开放或分叉）——端点间距样本 22（(260.6018688536401, 155.6230893456938) 附近）；若用于封闭区域切割，请确认端点连接；开放刀路需按工艺判断"
           },
           {
             "category": "轮廓闭合",
             "severity": "警告",
-            "message": "图层「title」上有 2 处轮廓没闭合——端点间距样本 12.935785791207532（(246.6399429980052, 224.1789867013776) 附近）；若用于封闭区域切割，请确认端点连接；开放刀路需按工艺判断"
+            "message": "图层「TITLE」上有 2 处轮廓没闭合——端点间距样本 12.935785791207532（(246.6399429980052, 224.1789867013776) 附近）；若用于封闭区域切割，请确认端点连接；开放刀路需按工艺判断"
           },
           {
             "category": "轮廓交叉",
@@ -3159,7 +3159,7 @@
           {
             "category": "轮廓交叉",
             "severity": "警告",
-            "message": "图层「0」有 13 对来自不同实体的线段发生内部交叉"
+            "message": "图层「0」有 15 对来自不同实体的线段发生内部交叉"
           },
           {
             "category": "重复切割",
@@ -3903,7 +3903,7 @@
           {
             "category": "轮廓交叉",
             "severity": "警告",
-            "message": "图层「0」有 58 对来自不同实体的线段发生内部交叉"
+            "message": "图层「0」有 60 对来自不同实体的线段发生内部交叉"
           },
           {
             "category": "重复切割",
@@ -4016,7 +4016,7 @@
           {
             "category": "轮廓交叉",
             "severity": "警告",
-            "message": "图层「0」有 8 对来自不同实体的线段发生内部交叉"
+            "message": "图层「0」有 12 对来自不同实体的线段发生内部交叉"
           },
           {
             "category": "重复切割",
@@ -5546,7 +5546,7 @@
           {
             "category": "轮廓交叉",
             "severity": "警告",
-            "message": "图层「0」有 17 对来自不同实体的线段发生内部交叉"
+            "message": "图层「0」有 44 对来自不同实体的线段发生内部交叉"
           },
           {
             "category": "重复切割",

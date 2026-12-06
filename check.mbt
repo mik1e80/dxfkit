@@ -308,21 +308,27 @@ fn check_degenerate(p : Placed, findings : Array[Finding]) -> Unit {
       } else {
         let segs = if closed { n } else { n - 1 }
         let mut zeros = 0
-        let mut twice_area = 0.0
         let origin = points[0]
+        let mut axis = Vec2::zero()
+        let mut has_area = false
         let mut i = 0
         while i < segs {
           if points[i].distance(points[(i + 1) % n]) == 0.0 {
             zeros = zeros + 1
           }
-          if closed {
-            twice_area += points[i]
-              .sub(origin)
-              .cross(points[(i + 1) % n].sub(origin))
+          if closed && !has_area {
+            let offset = points[i].sub(origin)
+            if axis.x == 0.0 && axis.y == 0.0 {
+              axis = offset
+            } else if axis.cross(offset) != 0.0 {
+              has_area = true
+            }
           }
           i = i + 1
         }
-        if closed && (twice_area == 0.0 || !finite_number(twice_area)) {
+        // A self-crossing ring can have non-collinear edges and zero signed
+        // area. Its crossing is reported separately by the topology check.
+        if closed && !has_area {
           findings.push({
             check: "退化几何",
             severity: Warn,
