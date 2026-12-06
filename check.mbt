@@ -308,12 +308,26 @@ fn check_degenerate(p : Placed, findings : Array[Finding]) -> Unit {
       } else {
         let segs = if closed { n } else { n - 1 }
         let mut zeros = 0
+        let mut twice_area = 0.0
+        let origin = points[0]
         let mut i = 0
         while i < segs {
           if points[i].distance(points[(i + 1) % n]) == 0.0 {
             zeros = zeros + 1
           }
+          if closed {
+            twice_area += points[i]
+              .sub(origin)
+              .cross(points[(i + 1) % n].sub(origin))
+          }
           i = i + 1
+        }
+        if closed && (twice_area == 0.0 || !finite_number(twice_area)) {
+          findings.push({
+            check: "退化几何",
+            severity: Warn,
+            message: "\{where_of(p)}的闭合轮廓没有可确认的非零面积",
+          })
         }
         if zeros > 0 {
           findings.push({
@@ -383,7 +397,15 @@ fn check_layers(
     Some(t) => t
     None => return
   }
+  let defined : Map[String, Bool] = Map([])
+  let mut duplicates = 0
   for l in tables.layers {
+    let key = l.name.to_upper()
+    if defined.contains(key) {
+      duplicates += 1
+      continue
+    }
+    defined[key] = true
     let mut status = ""
     if l.is_off() {
       status = "关闭"
@@ -395,7 +417,7 @@ fn check_layers(
     }
     let mut n = 0
     for p in placed {
-      if p.layer == l.name {
+      if p.layer.to_upper() == key {
         n = n + 1
       }
     }
@@ -406,6 +428,13 @@ fn check_layers(
         message: "图层「\{l.name}」是\{status}的，上面有 \{n} 条实体：本工具在部分几何检查中跳过该关闭/冻结图层，请确认下游软件的实际处理方式。",
       })
     }
+  }
+  if duplicates > 0 {
+    findings.push({
+      check: "检查覆盖",
+      severity: Warn,
+      message: "图层表有 \{duplicates} 条重复定义，名称按不区分大小写比较",
+    })
   }
   // 引用了图层表里没有的图层：引用完整性问题
   let unknown : Array[(String, Int32)] = []
@@ -447,11 +476,12 @@ fn check_closure(
       points.length() >= 2 &&
       !is_uncut_layer(tables, p.layer) {
       let edge = (points[0], points[points.length() - 1])
-      match by_layer.get(p.layer) {
+      let layer = p.layer.to_upper()
+      match by_layer.get(layer) {
         Some(edges) => edges.push(edge)
         None => {
-          by_layer[p.layer] = [edge]
-          names.push(p.layer)
+          by_layer[layer] = [edge]
+          names.push(layer)
         }
       }
     }
@@ -608,11 +638,12 @@ fn index_layer_segments(
     if n < 2 || is_uncut_layer(tables, p.layer) {
       continue
     }
-    let segs = match index.get(p.layer) {
+    let key = p.layer.to_upper()
+    let segs = match index.get(key) {
       Some(segs) => segs
       None => {
         let segs : Array[CutSeg] = []
-        index[p.layer] = segs
+        index[key] = segs
         layers.push((p.layer, segs))
         segs
       }
@@ -677,13 +708,30 @@ fn proper_cross(
   b2 : Vec2,
   tol : Double,
 ) -> Bool {
-  // Affine rounding can move a mathematically touching endpoint infinitesimally
-  // across a segment. Classify endpoint/segment contacts using the caller's
-  // distance tolerance before testing the orientation signs.
-  if dist_to_segment(a1, b1, b2) <= tol ||
-    dist_to_segment(a2, b1, b2) <= tol ||
-    dist_to_segment(b1, a1, a2) <= tol ||
-    dist_to_segment(b2, a1, a2) <= tol {
+  // Shared endpoints use the topology tolerance. A nearby endpoint in the
+  // interior of another segment can still be part of a genuine crossing.
+  if a1.distance(b1) <= tol ||
+    a1.distance(b2) <= tol ||
+    a2.distance(b1) <= tol ||
+    a2.distance(b2) <= tol {
+    return false
+  }
+  // Use a floating-point roundoff bound for point-on-segment contact.
+  // The drawing tolerance is much wider and would hide near-end crossings.
+  let scale = a1.x
+    .abs()
+    .max(a1.y.abs())
+    .max(a2.x.abs())
+    .max(a2.y.abs())
+    .max(b1.x.abs())
+    .max(b1.y.abs())
+    .max(b2.x.abs())
+    .max(b2.y.abs())
+  let roundoff = scale * 3.552713678800501e-15
+  if dist_to_segment(a1, b1, b2) <= roundoff ||
+    dist_to_segment(a2, b1, b2) <= roundoff ||
+    dist_to_segment(b1, a1, a2) <= roundoff ||
+    dist_to_segment(b2, a1, a2) <= roundoff {
     return false
   }
   let d1 = orient(a1, a2, b1)

@@ -33,6 +33,7 @@ fn ellipse_points_checked(
   start_param : Double,
   end_param : Double,
   tol : Double,
+  max_points~ : Int32 = 65536,
 ) -> Result[Array[Vec2], String] {
   if !positive_tolerance(tol) ||
     !finite_number(start_param) ||
@@ -62,6 +63,8 @@ fn ellipse_points_checked(
     segments = 1
   }
   let out : Array[Vec2] = []
+  let closed = span >= 6.283185307179586 - 1.0e-12
+  let limit = max_points.min(65536) + (if closed { 1 } else { 0 })
   for i = 0; i < segments; i = i + 1 {
     let a = start_param + span * i.to_double() / segments.to_double()
     let b = start_param + span * (i + 1).to_double() / segments.to_double()
@@ -71,7 +74,7 @@ fn ellipse_points_checked(
     let p1 = c.add(m.scale(@math.cos(mid) / w)).add(n.scale(@math.sin(mid) / w))
     let p2 = c.add(m.scale(@math.cos(b))).add(n.scale(@math.sin(b)))
     let points = match
-      spline_points_checked(
+      spline_points_with_limit(
         2,
         [0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
         [
@@ -81,6 +84,7 @@ fn ellipse_points_checked(
         ],
         [1.0, w, 1.0],
         tol,
+        limit - out.length() + (if i == 0 { 0 } else { 1 }),
       ) {
       Ok(points) => points
       Err(msg) => return Err(msg)
@@ -88,11 +92,8 @@ fn ellipse_points_checked(
     for j = (if i == 0 { 0 } else { 1 }); j < points.length(); j = j + 1 {
       out.push(points[j])
     }
-    if out.length() > 65536 {
-      return Err("椭圆离散超过65536点上限")
-    }
   }
-  if span >= 6.283185307179586 - 1.0e-12 {
+  if closed {
     let closed : Array[Vec2] = []
     for i = 0; i + 1 < out.length(); i = i + 1 {
       closed.push(out[i])
@@ -109,28 +110,62 @@ pub fn Geometry::flatten_checked(
   self : Geometry,
   tol : Double,
 ) -> Result[Flat, String] {
+  self.flatten_with_point_limit(tol, expansion_limits().max_points)
+}
+
+///|
+let flatten_point_limit_error : String = "离散点总数达到资源上限"
+
+///|
+fn Geometry::flatten_with_point_limit(
+  self : Geometry,
+  tol : Double,
+  max_points : Int32,
+) -> Result[Flat, String] {
   if !positive_tolerance(tol) {
     return Err("离散容差必须是正的有限数字")
   }
   match self {
-    Circle(radius~, ..) =>
+    Circle(radius~, ..) => {
       if !finite_number(radius) ||
         arc_cap_exceeded(radius, 6.283185307179586, tol) {
         return Err(
           "圆离散需要超过4096段，或半径非有限；未满足指定容差",
         )
       }
+      let count = if radius == 0.0 {
+        1
+      } else {
+        arc_segments(radius.abs(), 6.283185307179586, tol).max(3)
+      }
+      if count > max_points {
+        return Err(flatten_point_limit_error)
+      }
+    }
     Arc(radius~, start_angle~, end_angle~, ..) => {
       if !finite_number(radius) ||
         !finite_number(start_angle) ||
         !finite_number(end_angle) {
         return Err("圆弧参数必须有限")
       }
-      if arc_cap_exceeded(radius, arc_sweep(start_angle, end_angle), tol) {
+      let sweep = arc_sweep(start_angle, end_angle)
+      if arc_cap_exceeded(radius, sweep, tol) {
         return Err("圆弧离散超过4096段上限；未满足指定容差")
+      }
+      let count = if radius == 0.0 {
+        1
+      } else {
+        arc_segments(radius.abs(), sweep, tol) + 1
+      }
+      if count > max_points {
+        return Err(flatten_point_limit_error)
       }
     }
     Polyline(vertices~, closed~) => {
+      let mut required = vertices.length()
+      if required > max_points {
+        return Err(flatten_point_limit_error)
+      }
       let count = if closed { vertices.length() } else { vertices.length() - 1 }
       for i = 0; i < count; i = i + 1 {
         let a = vertices[i]
@@ -138,18 +173,23 @@ pub fn Geometry::flatten_checked(
         if !finite_number(a.bulge) {
           return Err("多段线 bulge 必须有限")
         }
-        if a.bulge != 0.0 && a.at.xy().distance(b.at.xy()) > 0.0 {
+        if a.bulge != 0.0 {
+          if a.at.xy().distance(b.at.xy()) == 0.0 {
+            return Err("多段线 bulge 段的弦长为零；轮廓未检查")
+          }
           let arc = arc_from_bulge(a.at.xy(), b.at.xy(), a.bulge)
+          let sweep = angle_span(arc.start_angle, arc.end_angle)
           if !finite_number(arc.radius) ||
-            arc_cap_exceeded(
-              arc.radius,
-              angle_span(arc.start_angle, arc.end_angle),
-              tol,
-            ) {
+            arc_cap_exceeded(arc.radius, sweep, tol) {
             return Err(
               "多段线圆弧超出数值或4096段上限；未满足指定容差",
             )
           }
+          let extra = arc_segments(arc.radius, sweep, tol) - 1
+          if extra > max_points - required {
+            return Err(flatten_point_limit_error)
+          }
+          required += extra
         }
       }
     }
@@ -157,14 +197,23 @@ pub fn Geometry::flatten_checked(
   }
   let flat = match self {
     Spline(degree~, knots~, control_points~, weights~) =>
-      match spline_points_checked(degree, knots, control_points, weights, tol) {
+      match
+        spline_points_with_limit(
+          degree, knots, control_points, weights, tol, max_points,
+        ) {
         Ok(points) => Outline(points~, closed=false)
         Err(msg) => return Err(msg)
       }
     Ellipse(center~, major~, ratio~, start_param~, end_param~) =>
       match
         ellipse_points_checked(
-          center, major, ratio, start_param, end_param, tol,
+          center,
+          major,
+          ratio,
+          start_param,
+          end_param,
+          tol,
+          max_points~,
         ) {
         Ok(points) =>
           Outline(

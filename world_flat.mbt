@@ -3,6 +3,7 @@ fn entity_world_flat(
   e : Entity,
   tol : Double,
   parent : Transform3,
+  max_points~ : Int32 = 200000,
 ) -> Result[WorldFlat, String] {
   if !valid_numeric_tags(e.common.record) {
     return Err("数值字段类型错误；不能用默认零生成几何")
@@ -96,7 +97,7 @@ fn entity_world_flat(
     }
     _ => 0.0
   }
-  let flat = match e.flatten_local_checked(tol) {
+  let flat = match e.flatten_local_checked(tol, max_points) {
     Ok(f) => f
     Err(msg) => return Err(msg)
   }

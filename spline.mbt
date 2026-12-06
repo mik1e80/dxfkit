@@ -71,8 +71,9 @@ fn sample_bezier(
   tol : Double,
   depth : Int32,
   out : Array[Vec2],
+  limit : Int32,
 ) -> Bool {
-  if out.length() >= 65536 {
+  if out.length() >= limit {
     return false
   }
   let a = project_h(ctrl[0])
@@ -113,8 +114,8 @@ fn sample_bezier(
   for i = right.length() - 1; i >= 0; i = i - 1 {
     reversed.push(right[i])
   }
-  sample_bezier(left, tol, depth - 1, out) &&
-  sample_bezier(reversed, tol, depth - 1, out)
+  sample_bezier(left, tol, depth - 1, out, limit) &&
+  sample_bezier(reversed, tol, depth - 1, out, limit)
 }
 
 ///|
@@ -127,6 +128,22 @@ pub fn spline_points_checked(
   weights : Array[Double],
   tol : Double,
 ) -> Result[Array[Vec2], String] {
+  spline_points_with_limit(degree, knots, control_points, weights, tol, 65536)
+}
+
+///|
+fn spline_points_with_limit(
+  degree : Int32,
+  knots : Array[Double],
+  control_points : Array[Vec3],
+  weights : Array[Double],
+  tol : Double,
+  max_points : Int32,
+) -> Result[Array[Vec2], String] {
+  let limit = max_points.min(65536)
+  if limit < 2 {
+    return Err(flatten_point_limit_error)
+  }
   let count = control_points.length()
   if !positive_tolerance(tol) {
     return Err("离散容差必须是正的有限数字")
@@ -188,6 +205,9 @@ pub fn spline_points_checked(
     }
   }
   let mut refined = knots.copy()
+  if breaks.length() > limit {
+    return Err(flatten_point_limit_error)
+  }
   for u in breaks {
     let mut multiplicity = 0
     for v in refined {
@@ -222,7 +242,10 @@ pub fn spline_points_checked(
     if out.length() == 0 {
       out.push(project_h(segment[0]))
     }
-    if !sample_bezier(segment, tol, 16, out) {
+    if !sample_bezier(segment, tol, 16, out, limit) {
+      if out.length() >= limit {
+        return Err(flatten_point_limit_error)
+      }
       return Err(
         "样条离散超过深度或点数上限，或遇到数值溢出；未满足指定容差",
       )

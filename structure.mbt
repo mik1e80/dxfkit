@@ -223,6 +223,11 @@ fn build_drawing_raw(scan : TagScan, raw : Array[RawRecord]) -> Drawing {
   let warnings = scan.warnings.copy()
   let sections = group_sections(records, warnings)
   validate_record_structure(raw, warnings)
+  for section in sections {
+    if section.name == "TABLES" {
+      validate_layer_check_fields(section, warnings)
+    }
+  }
   let version = match find_header_var(sections, "$ACADVER") {
     Some(v) => v
     None => ""
@@ -307,6 +312,8 @@ fn group_sections(
   let sections : Array[Section] = []
   let mut current : String? = None
   let mut current_records : Array[Record] = []
+  let mut seen_entities = false
+  let mut reported_entities_duplicate = false
 
   for record in records {
     if diagnostic_budget_exhausted(warnings) {
@@ -324,6 +331,15 @@ fn group_sections(
         None => ()
       }
       current = Some(record.get_string(2))
+      if current == Some("ENTITIES") {
+        if seen_entities && !reported_entities_duplicate {
+          warnings.push(
+            "出现重复 ENTITIES 段；保留各段原始记录，检查不完整",
+          )
+          reported_entities_duplicate = true
+        }
+        seen_entities = true
+      }
       current_records = []
       // HEADER 段的变量挂在 SECTION 这条记录上，得留着
       if current == Some("HEADER") {

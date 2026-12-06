@@ -22,8 +22,7 @@
 //     100 AcDbLayerTableRecord  ← 在这条子类里，70 是「图层标志位」
 //     70  4
 //
-// 同一个组码、同一份文件、意思完全不同。所以取标志位必须用
-// `get_in(record, "AcDbLayerTableRecord", 70)`，不能用笼统的 `get`。
+// 现代图层记录从对应子类取值。R12 没有子类，从 LAYER 自己的字段取值。
 
 // ── 图层 ────────────────────────────────────────────────────────────────
 
@@ -162,10 +161,59 @@ fn parse_layer(record : Record) -> Layer {
 }
 
 ///|
+fn validate_layer_check_fields(
+  section : Section,
+  warnings : Array[String],
+) -> Unit {
+  for record in section.records {
+    if record.kind != "LAYER" {
+      continue
+    }
+    if diagnostic_budget_exhausted(warnings) {
+      return
+    }
+    let mut flags : Int32? = None
+    let mut color : Int32? = None
+    let mut invalid = false
+    let fields = if record.is_legacy() {
+      [record.common]
+    } else {
+      record.subclasses
+      .filter(sc => sc.name == "AcDbLayerTableRecord")
+      .map(sc => sc.tags)
+    }
+    for tags in fields {
+      for tag in tags {
+        if tag.code != 62 && tag.code != 70 {
+          continue
+        }
+        match tag.value {
+          I16(value) | I32(value) =>
+            if tag.code == 62 {
+              invalid = invalid || (color is Some(prior) && prior != value)
+              color = Some(value)
+            } else {
+              invalid = invalid || (flags is Some(prior) && prior != value)
+              flags = Some(value)
+            }
+          _ => invalid = true
+        }
+      }
+    }
+    if invalid {
+      warnings.push(
+        "图层「\{record.get_string(2)}」的颜色或标志字段无效或冲突；检查不完整",
+      )
+    }
+  }
+}
+
+///|
 /// 按名字找图层。
 pub fn Tables::layer(self : Tables, name : String) -> Layer? {
+  let key = name.to_upper()
   for l in self.layers {
-    if l.name == name {
+    if l.name.to_upper() == key {
       return Some(l)
     }
   }

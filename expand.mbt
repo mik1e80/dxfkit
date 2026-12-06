@@ -315,8 +315,21 @@ fn expand_entity_world(
         return
       }
       let local_tol = if stretch > 0.0 { ctx.tol / stretch } else { ctx.tol }
-      let flat = match entity_world_flat(e, local_tol, xform) {
+      let flat = match
+        entity_world_flat(
+          e,
+          local_tol,
+          xform,
+          max_points=ctx.limits.max_points - ctx.points,
+        ) {
         Ok(flat) => flat
+        Err(msg) if msg == flatten_point_limit_error => {
+          ctx.stopped = true
+          ctx.warnings.push(
+            "展开达到全局资源上限（离散点总数）；结果不完整",
+          )
+          return
+        }
         Err(msg) => {
           ctx.warnings.push(
             "实体 \{e.kind()}（句柄 \{e.handle()}）未能离散：\{msg}",

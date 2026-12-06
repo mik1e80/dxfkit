@@ -412,6 +412,7 @@ pub fn Entity::flatten_checked(
 fn Entity::flatten_local_checked(
   self : Entity,
   tol : Double,
+  max_points : Int32,
 ) -> Result[Flat, String] {
   if !positive_tolerance(tol) {
     return Err("离散容差必须是正的有限数字")
@@ -441,6 +442,6 @@ fn Entity::flatten_local_checked(
       points.push(corners[2].xy())
       Ok(Outline(points~, closed=true))
     }
-    _ => self.geom.flatten_checked(tol)
+    _ => self.geom.flatten_with_point_limit(tol, max_points)
   }
 }
