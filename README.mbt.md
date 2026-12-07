@@ -1,6 +1,6 @@
 # dxfkit：接口与实现边界
 
-**MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库**。本文对应模块版本 0.2.1。通过 Mooncakes 使用时请安装与本文同版本的依赖；从 GitHub 使用时请检出对应源码提交。当前结构诊断、自交接触容差和版本迁移见[本轮记录](docs/resubmission-20261027.md)；安装、CLI和版本区别见[README](README.md)。
+**MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库**。本文对应模块版本 0.3.0。安装、CLI 和版本对应关系见[README](README.md)，模型空间严格检查见[十二月验收说明](docs/acceptance-0.3.0.md)。
 
 ## 模型与纸空间
 
@@ -63,7 +63,7 @@ test "R12 document and WCS API" {
 在 MoonBit 工程中添加固定版本依赖：
 
 ```sh
-moon add mik1e80/dxfkit@0.2.1
+moon add mik1e80/dxfkit@0.3.0
 ```
 
 包导入名为 `mik1e80/dxfkit`；独立使用不依赖网页或本库源码工作区。注册表消费验证命令为 `node scripts/verify-consumer.cjs --registry --r12`，同时断言版本、注册表来源与 R12 接口行为。

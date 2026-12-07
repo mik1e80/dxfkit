@@ -2,7 +2,7 @@
 
 ## 固定发布源
 
-11 月验收请按实际仓库快照的提交复现。当前 `main` 固定 MoonBit 1.0 RC1，项目说明和一页 PDF 所列的 0.2.1 发布证据仍对应 `e07ec17`。`reproduction.json`的`submission_ref=main`是分支定位，精确身份必须使用GitHub提交SHA，并核对同提交CI中的`source_commit`；不能只说“最新版本”。当前交付使用 [v0.2.1](https://github.com/mik1e80/dxfkit/tree/v0.2.1)，定向结果见[八月黑客松验收记录](acceptance-0.2.1.md)。0.2.0 发布源为 `bb8d70a`，本地和 GitHub 完整验证见[验收记录](acceptance-0.2.0.md)。
+十二月交付使用 [v0.3.0](https://github.com/mik1e80/dxfkit/tree/v0.3.0) 和固定 MoonBit 1.0 RC1。请核对标签指向的提交与 CI 产物中的 `source_commit`，具体案例见[十二月验收说明](acceptance-0.3.0.md)。既有 0.2.1 和 0.2.0 的验证见下表。
 
 | 项目 | 固定值 |
 | --- | --- |
@@ -51,7 +51,8 @@ moon run examples/r12-validation/external
 
 | 身份 | 对应范围 |
 | --- | --- |
-| 0.2.1／`v0.2.1` | BricsCAD 拟合网格修复、Mooncakes 包、Pages 部署及原工具链的同源码验证见[验收记录](acceptance-0.2.1.md) |
+| 0.3.0／`v0.3.0` | 模型与纸空间分离、BricsCAD 原件重放、54 项验收场景见[十二月验收说明](acceptance-0.3.0.md) |
+| 0.2.1／`v0.2.1` | BricsCAD 拟合网格修复、Mooncakes 包、历史 Pages 部署及原工具链的同源码验证见[验收记录](acceptance-0.2.1.md) |
 | 已发布 0.2.0／`bb8d70a` | 新R12结构和坐标能力，日常使用当前提交的定向证据；固定候选的完整结果见[验收记录](acceptance-0.2.0.md) |
 | Mooncakes0.1.1／源`dc3acc8` | [已发布包及registry验证](mooncakes-0.1.1.md)，不含新R12 API |
 | `submission-0.1.1-20261022-r2`／`94509f3` | [完整CI #26及同提交Pages](https://github.com/mik1e80/dxfkit/actions/runs/39761104538)；固定历史结果与旧演示，不移动 |

@@ -1,9 +1,9 @@
 {
   "schema":"dxfkit-capabilities-v1",
-  "version":"0.2.1",
+  "version":"0.3.0",
   "baseline":"AC1009 record profile; not complete R12 semantic certification",
   "read_boundary":"within ReadLimits; source caller-owned; exhaustion incomplete",
-  "check_plane":"WCS Z=0; CheckOptions shares tolerance; CheckTolerances can separate curve/plane/comparison",
+  "check_plane":"Model space, WCS Z=0; paper layouts have separate previews; CheckTolerances can separate curve/plane/comparison",
   "text_encoding":"UTF-8, CP1252, ANSI_936 two-byte GBK; trusted callback for unsupported pages",
   "r12_field_audit":"selected fields, case-insensitive local blocks, declared LAYER/LTYPE/STYLE/DIMSTYLE/APPID names, and local XDATA handles",
   "r12_semantics":"typed entity data and local associations exposed independently of XY checks",
