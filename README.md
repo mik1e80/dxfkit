@@ -1,6 +1,6 @@
 # dxfkit — MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库
 
-把 ASCII DXF 转为可访问的原始记录、实体字段、WCS XYZ、受支持的二维轮廓、诊断和 SVG，供其他 MoonBit 程序、CLI 和浏览器使用。本源码对应 0.3.0，以 AC1009 为 R12 记录读取配置；其他版本按已实现能力尽力读取。
+把 ASCII DXF 转为可访问的原始记录、实体字段、WCS XYZ、受支持的二维轮廓、诊断和 SVG，供其他 MoonBit 程序、CLI 和浏览器使用。本源码对应 0.3.1，以 AC1009 为 R12 记录读取配置；其他版本按已实现能力尽力读取。
 
 [接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [本轮维护与验证](docs/maintenance-20261120.md) · [许可与模型来源](docs/licensing.md)
 
@@ -41,13 +41,14 @@ moon run cli svg examples/plate.dxf > plate.svg
 
 | 版本 | 身份与可用入口 | 验证范围 |
 | --- | --- | --- |
-| 0.3.0 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.0) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.0) · [线上演示](https://mik1e80.github.io/dxfkit/) | [十二月验收说明](docs/acceptance-0.3.0.md)及[演示版本记录](https://mik1e80.github.io/dxfkit/dist/release.json) |
+| 0.3.1 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.1) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.1) · [线上演示](https://mik1e80.github.io/dxfkit/) | [退化轮廓修复与定向验证](docs/acceptance-0.3.1.md)及[演示版本记录](https://mik1e80.github.io/dxfkit/dist/release.json) |
+| 0.3.0 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.0) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.0) | [十二月空间隔离完整验收](docs/acceptance-0.3.0.md) |
 | 0.2.1 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.2.1) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.2.1) | [历史验收](docs/acceptance-0.2.1.md)，包含 BricsCAD 修复及[四后端完整 CI](https://github.com/mik1e80/dxfkit/actions/runs/45405781541) |
 | 已发布 0.2.0 | [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.2.0)，[发布源码 bb8d70a](https://github.com/mik1e80/dxfkit/commit/bb8d70ac166a7a60775ecb5d869e7f9913331d96) | [完整验收与注册表验证](docs/acceptance-0.2.0.md) |
 | 已发布 0.1.1 | [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit)，发布源 `dc3acc8` | [发布及 registry 消费记录](docs/mooncakes-0.1.1.md)；不包含新 R12 API |
 | 历史 r2 | [固定标签](https://github.com/mik1e80/dxfkit/tree/submission-0.1.1-20261022-r2)，源码 `94509f3` | [历史完整 CI #26](https://github.com/mik1e80/dxfkit/actions/runs/39761104538)，不用于证明当前 R12 已完成全量验收 |
 
-安装 0.3.0 使用 `moon add mik1e80/dxfkit@0.3.0`。独立消费工程可重跑注册表版本和本地源码的验证。 [独立消费工程](examples/consumer/README.md)
+安装 0.3.1 使用 `moon add mik1e80/dxfkit@0.3.1`。独立消费工程可重跑注册表版本和本地源码的验证。 [独立消费工程](examples/consumer/README.md)
 
 ## 模型与正确性证据
 
@@ -71,7 +72,7 @@ MoonBit 已有 DXF 读写模块及相邻几何、STEP、G-code、位图轮廓和
 
 ## 验证与开发
 
-0.3.0 使用 `moonc v1.0.0-rc1+3c0520448`。历史 0.2.1 对应原发布提交 `e07ec17`，其完整 CI 使用当时固定的 v0.10.14。当前工具链及复现入口见[复现说明](docs/reproducibility.md)。
+0.3.1 使用 `moonc v1.0.0-rc1+3c0520448`。历史 0.2.1 对应原发布提交 `e07ec17`，其完整 CI 使用当时固定的 v0.10.14。当前工具链及复现入口见[复现说明](docs/reproducibility.md)。
 
 日常使用必要的定向检查，不运行整仓库四后端全量：
 

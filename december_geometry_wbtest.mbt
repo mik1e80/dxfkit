@@ -89,6 +89,34 @@ test "collinear closed polyline reports degenerate area" {
 }
 
 ///|
+test "decimal collinearity survives floating-point rounding without masking small angles" {
+  let prefix = "0\nPOLYLINE\n8\nCUT\n66\n1\n70\n1\n" +
+    "0\nVERTEX\n8\nCUT\n10\n0\n20\n0\n" +
+    "0\nVERTEX\n8\nCUT\n10\n0.1\n20\n0.7\n" +
+    "0\nVERTEX\n8\nCUT\n10\n0.3\n20\n"
+  let collinear = space_fixture(prefix + "2.1\n0\nSEQEND\n").check(
+    space_options(),
+  )
+  assert_true(collinear.findings.any(f => f.message.contains("非零面积")))
+  let thin = space_fixture(prefix + "2.100001\n0\nSEQEND\n").check(
+    space_options(),
+  )
+  assert_false(thin.findings.any(f => f.message.contains("非零面积")))
+}
+
+///|
+test "segment degeneracy distinguishes roundoff from a small edge near the origin" {
+  let near = space_fixture(
+    "0\nLINE\n8\nCUT\n10\n1\n20\n1\n11\n1.0000000000000002\n21\n1\n",
+  ).check(space_options())
+  assert_true(near.findings.any(f => f.message.contains("零长度线段")))
+  let small = space_fixture(
+    "0\nLINE\n8\nCUT\n10\n0\n20\n0\n11\n0.000000000001\n21\n0\n",
+  ).check(space_options())
+  assert_false(small.findings.any(f => f.message.contains("零长度线段")))
+}
+
+///|
 test "curved polyline expansion observes the remaining point budget" {
   let drawing = december_closed_polyline(1, 10)
   let opt = space_options()

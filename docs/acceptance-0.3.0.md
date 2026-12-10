@@ -1,6 +1,6 @@
 # dxfkit 0.3.0 十二月整改验收
 
-发布源码以 [GitHub 标签 v0.3.0](https://github.com/mik1e80/dxfkit/tree/v0.3.0) 为准。[Mooncakes 0.3.0](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.0) 与 [演示版本记录](https://mik1e80.github.io/dxfkit/dist/release.json) 提供包和部署身份。[演示所用 CI 记录](https://mik1e80.github.io/dxfkit/verification.json) 记录实际提交、工具链和检查命令。
+本版发布源码以 [GitHub 标签 v0.3.0](https://github.com/mik1e80/dxfkit/tree/v0.3.0) 为准。[Mooncakes 0.3.0](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.0) 提供安装包，[同提交完整 CI 与历史部署](https://github.com/mik1e80/dxfkit/actions/runs/47737414118)记录验证与部署身份。
 
 ## 复现模型与预期
 

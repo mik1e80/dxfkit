@@ -308,27 +308,16 @@ fn check_degenerate(p : Placed, findings : Array[Finding]) -> Unit {
       } else {
         let segs = if closed { n } else { n - 1 }
         let mut zeros = 0
-        let origin = points[0]
-        let mut axis = Vec2::zero()
-        let mut has_area = false
         let mut i = 0
         while i < segs {
-          if points[i].distance(points[(i + 1) % n]) == 0.0 {
+          if same_point_at_roundoff(points[i], points[(i + 1) % n]) {
             zeros = zeros + 1
-          }
-          if closed && !has_area {
-            let offset = points[i].sub(origin)
-            if axis.x == 0.0 && axis.y == 0.0 {
-              axis = offset
-            } else if axis.cross(offset) != 0.0 {
-              has_area = true
-            }
           }
           i = i + 1
         }
         // A self-crossing ring can have non-collinear edges and zero signed
         // area. Its crossing is reported separately by the topology check.
-        if closed && !has_area {
+        if closed && !has_noncollinear_points(points) {
           findings.push({
             check: "退化几何",
             severity: Warn,
@@ -346,6 +335,49 @@ fn check_degenerate(p : Placed, findings : Array[Finding]) -> Unit {
     }
     _ => ()
   }
+}
+
+///|
+// Allow a few floating-point operations of rounding independently of drawing tolerance.
+let geometry_roundoff : Double = 3.552713678800501e-15
+
+///|
+fn same_point_at_roundoff(a : Vec2, b : Vec2) -> Bool {
+  (a.x - b.x).abs() <= a.x.abs().max(b.x.abs()) * geometry_roundoff &&
+  (a.y - b.y).abs() <= a.y.abs().max(b.y.abs()) * geometry_roundoff
+}
+
+///|
+fn has_noncollinear_points(points : Array[Vec2]) -> Bool {
+  let origin = points[0]
+  let mut axis = Vec2::zero()
+  let mut axis_scale = 0.0
+  for point in points {
+    let offset = point.sub(origin)
+    let scale = offset.x.abs().max(offset.y.abs())
+    if scale > axis_scale {
+      axis = offset
+      axis_scale = scale
+    }
+  }
+  if axis_scale == 0.0 {
+    return false
+  }
+  let x = axis.x / axis_scale
+  let y = axis.y / axis_scale
+  for point in points {
+    let offset = point.sub(origin)
+    let scale = offset.x.abs().max(offset.y.abs())
+    if scale > 0.0 {
+      // Normalize each vector before forming the products to avoid underflow.
+      let lhs = x * (offset.y / scale)
+      let rhs = y * (offset.x / scale)
+      if (lhs - rhs).abs() > (lhs.abs() + rhs.abs()) * geometry_roundoff {
+        return true
+      }
+    }
+  }
+  false
 }
 
 ///|
@@ -733,7 +765,7 @@ fn proper_cross(
     .max(b1.y.abs())
     .max(b2.x.abs())
     .max(b2.y.abs())
-  let roundoff = scale * 3.552713678800501e-15
+  let roundoff = scale * geometry_roundoff
   if dist_to_segment(a1, b1, b2) <= roundoff ||
     dist_to_segment(a2, b1, b2) <= roundoff ||
     dist_to_segment(b1, a1, a2) <= roundoff ||
