@@ -161,29 +161,26 @@ fn validate_record_structure(
   for r in records {
     if warnings.length() >= 1000 {
       warnings.push("结构诊断达到资源上限；检查不完整")
-      break
+      // The unvisited suffix may contain all closing records, including EOF.
+      return
     }
     if r.kind == "SECTION" {
       if section != "" {
         warnings.push("SECTION 嵌套，读取结构不完整")
+        warn_unclosed_records(table, block, sequence, warnings)
+        table = false
+        block = false
+        sequence = ""
       }
       section = r.section
       if section == "" {
         warnings.push("SECTION 缺少段名")
       }
     } else if r.kind == "ENDSEC" || r.kind == "EOF" {
-      if table {
-        warnings.push("TABLE 缺少 ENDTAB")
-        table = false
-      }
-      if block {
-        warnings.push("BLOCK 缺少 ENDBLK")
-        block = false
-      }
-      if sequence != "" {
-        warnings.push("\{sequence} 缺少 SEQEND")
-        sequence = ""
-      }
+      warn_unclosed_records(table, block, sequence, warnings)
+      table = false
+      block = false
+      sequence = ""
       if r.kind == "ENDSEC" {
         if section == "" {
           warnings.push("ENDSEC 没有对应 SECTION")
@@ -260,12 +257,7 @@ fn validate_record_structure(
           }
           block = false
         }
-        "POLYLINE" => {
-          if sequence != "" {
-            warnings.push("\{sequence} 缺少 SEQEND")
-          }
-          sequence = "POLYLINE"
-        }
+        "POLYLINE" => sequence = "POLYLINE"
         "INSERT" =>
           for t in r.tags {
             if t.code == 66 && t.value.as_int() == 1 {
@@ -283,6 +275,27 @@ fn validate_record_structure(
     }
   }
   if !eof {
+    if warnings.length() < 1000 {
+      warn_unclosed_records(table, block, sequence, warnings)
+    }
     warnings.push("缺少 EOF；读取结构不完整")
+  }
+}
+
+///|
+fn warn_unclosed_records(
+  table : Bool,
+  block : Bool,
+  sequence : String,
+  warnings : Array[String],
+) -> Unit {
+  if table {
+    warnings.push("TABLE 缺少 ENDTAB")
+  }
+  if block {
+    warnings.push("BLOCK 缺少 ENDBLK")
+  }
+  if sequence != "" {
+    warnings.push("\{sequence} 缺少 SEQEND")
   }
 }

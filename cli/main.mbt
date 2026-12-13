@@ -549,6 +549,6 @@ fn usage() -> Unit {
   println("  dxfkit help")
   println("")
   println(
-    "容差和净距都用图纸自己的单位；--min-gap 不给就不查净距",
+    "容差和净距都用图纸自己的单位。--min-gap 省略或为 0 时不查净距，正值启用同层不同轮廓间的检查。",
   )
 }

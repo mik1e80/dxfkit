@@ -1,10 +1,10 @@
 # dxfkit — MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库
 
-把 ASCII DXF 转为可访问的原始记录、实体字段、WCS XYZ、受支持的二维轮廓、诊断和 SVG，供其他 MoonBit 程序、CLI 和浏览器使用。本源码对应 0.3.1，以 AC1009 为 R12 记录读取配置；其他版本按已实现能力尽力读取。
+把 ASCII DXF 转为可访问的原始记录、实体字段、WCS XYZ、受支持的二维轮廓、诊断和 SVG，供其他 MoonBit 程序、CLI 和浏览器使用。读取基线为 R12（AC1009），其他版本按已实现能力尽力读取。
 
 [接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [本轮维护与验证](docs/maintenance-20261120.md) · [许可与模型来源](docs/licensing.md)
 
-维护状态（2026-11-16）：据参赛者反馈，项目已通过报名初审，现围绕既有方向持续维护；这不表示当前开发版已通过最终验收。[八月黑客松说明](docs/august-hackathon.md)保留已有基础、新增成果及后续交付的区分，本仓库不代操作报名系统。
+**已发布版本为 [0.3.1](docs/acceptance-0.3.1.md)（`6832e43`）。** 模型空间隔离、严格检查与真实 CAD 回归已在 0.3.0 交付。当前源码另补齐了文件截断时未闭合表、块和子实体序列的诊断，尚未纳入 0.3.1 安装包和线上演示。见[版本与验证索引](docs/december-2026/evidence-index.md)。
 
 处理外部图纸前请查看[安全使用边界](SECURITY.md)与[11月7日整改记录](docs/security-20261107.md)。当前源码加入读取/几何预算、统一结构警告、分叉连接诊断和网页Worker；已发布0.1.1及历史Pages不含这些新增防护。[机器能力矩阵](docs/capabilities.json)分别描述记录、字段、几何与检查状态。
 
@@ -22,7 +22,9 @@
 
 ## 12 月空间隔离整改
 
-0.3.0 的几何检查默认使用模型空间。纸空间仍可独立预览，归属冲突会阻止严格通过。可用[同版本验收说明](docs/acceptance-0.3.0.md)复现同层辅助线掩盖模型轮廓开口的问题。
+默认检查模型空间。纸空间可独立预览，归属冲突会阻止严格通过。可用[空间隔离案例](docs/acceptance-0.3.0.md)复现同层辅助线掩盖模型轮廓开口的问题。
+
+**CLI 默认不检查最小净距。** 省略 `--min-gap` 或指定 0 均关闭该项，`--strict` 不改变阈值。用 `--min-gap 0.5` 检查同层不同轮廓间的距离，单位沿用图纸坐标。库接口使用 `CheckOptions.min_gap`。此项不判断单个轮廓的最窄厚度。
 
 ## 快速运行
 
@@ -86,7 +88,7 @@ node scripts/verify-advisor.cjs
 
 ## 审阅与申报材料
 
-[0.2.1 一页 PDF](output/pdf/dxfkit-submission-one-page.pdf) · [0.2.1 八月黑客松验收证据](docs/acceptance-0.2.1.md) · [发布与验收流程](docs/release-process.md) · [当前项目说明](docs/submission.md) · [退回意见响应](docs/review-response.md) · [证据索引](docs/resubmission-evidence.md) · [材料导航](docs/verification-guide.md) · [路线图](docs/roadmap.md)
+[十二月证据索引](docs/december-2026/evidence-index.md) · [0.2.1 一页 PDF](output/pdf/dxfkit-submission-one-page.pdf) · [0.2.1 八月黑客松验收证据](docs/acceptance-0.2.1.md) · [发布与验收流程](docs/release-process.md) · [历史项目说明](docs/submission.md) · [退回意见响应](docs/review-response.md) · [历史证据索引](docs/resubmission-evidence.md) · [材料导航](docs/verification-guide.md) · [路线图](docs/roadmap.md)
 
 十二月交付使用[0.3.0 验收说明](docs/acceptance-0.3.0.md)。上一轮项目说明和一页 PDF 保留 `v0.2.1` / `e07ec17` 及其[完整 CI](https://github.com/mik1e80/dxfkit/actions/runs/45405781541)。正式验收结果以主办方通知为准。
 

@@ -34,6 +34,7 @@ const cases = [
   { id:'lost-spline-control', text:drawing('0\nSPLINE\n71\n1\n40\n0\n40\n0\n40\n1\n40\n1\n10\n0\n20\n0\n10\n1\n10\n2\n20\n0\n'), reason:/SPLINE.*控制点.*缺少/, incomplete:true },
   { id:'insert-ocs', text:withNormal('examples/regressions/insert-unsupported-ocs.dxf'), reason:/AB.*已转换 WCS/, incomplete:true },
   { id:'resource-limit', text:drawing('0\nCIRCLE\n10\n0\n20\n0\n40\n1e10\n'), reason:/4096/, incomplete:true },
+  { id:'truncated-sequence', text:'0\nSECTION\n2\nENTITIES\n'+normal+'0\nPOLYLINE\n66\n1\n', reason:/POLYLINE 缺少 SEQEND/, incomplete:true },
   { id:'supported-only', text:drawing(''), reason:/警告 0/, incomplete:false },
   { id:'geometric-warning-only', text:drawing('0\nLINE\n10\n0\n20\n0\n11\n2\n21\n0\n'), reason:/轮廓闭合/, incomplete:false },
 ];

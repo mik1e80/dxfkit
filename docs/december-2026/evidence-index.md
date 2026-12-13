@@ -1,6 +1,13 @@
 # 12 月证据索引
 
-- [十二月项目说明](submission.md)
+| 版本 | 证据与适用范围 |
+| --- | --- |
+| 当前维护源码，尚未发包 | [结构读取回归](../../r12_read_test.mbt)覆盖文件截断、意外换段、正常嵌套结束、诊断上限以及重复字段保留。已发布的 0.3.1 不含这批修复。 |
+| [v0.3.1](../acceptance-0.3.1.md) · `6832e43` | [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.1) 和[演示版本](https://mik1e80.github.io/dxfkit/dist/release.json)。包含空间整改和小数共线退化修复，采用[定向验证](https://github.com/mik1e80/dxfkit/actions/runs/48575439478)。 |
+| [v0.3.0](../acceptance-0.3.0.md) · `b474da7` | [完整验收](https://github.com/mik1e80/dxfkit/actions/runs/47737414118)，含空间隔离、严格检查及 CAD 验证。 |
+| 十二月整改基线 · `4506777` | [完整验收任务](https://github.com/mik1e80/dxfkit/actions/runs/47495110797/job/145596356068)，[40 项场景](https://github.com/mik1e80/dxfkit/blob/4506777/docs/december-2026/cases.md)、[26 项专项测试](https://github.com/mik1e80/dxfkit/blob/4506777/space_wbtest.mbt)及[5 个独立核对输入](https://github.com/mik1e80/dxfkit/blob/4506777/examples/space-validation/oracle.py)。 |
+
+- [十二月项目说明原稿](submission.md)保留整改分支阶段的版本描述，0.2.1 为当时的历史基线。
 - [失败基线与修复前后 SVG](baseline.md)
 - [空间范围、独立对照及模型许可](../../examples/space-validation/README.md)
 - [54 项验收场景矩阵](cases.md)

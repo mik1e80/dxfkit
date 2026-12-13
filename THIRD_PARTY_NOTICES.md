@@ -13,6 +13,10 @@
 
 ## 1. DXF 测试语料
 
+十二月[空间验证说明](examples/space-validation/README.md)及[原件清单](examples/space-validation/provenance.json)记录 01 手工最小图、02 ezdxf 生成的双布局图和 03 BricsCAD V20.1.08 导出的 R12 图。三份自建模型及项目编写的命令按 [Apache-2.0](LICENSE) 分发。复核另用的 viewports.dxf 属于下列 ezdxf 语料，QCAD 图见[原生 CAD 说明](examples/cad-ocs/README.md)。仓库不分发 BricsCAD 或其 SDK。
+
+其他自建模型、字体、整形工具和外部依赖见[许可范围](docs/licensing.md)、[测试索引](docs/testing.md)和[字体案例](examples/r12-semantics/README.md)。
+
 [逐文件来源及许可清单](testdata/ezdxf/MANIFEST.json)记录47个原始文件的本地SHA-256、来源路径、MIT和首次导入日期；并逐文件记录匹配快照、上游 blob、原始 SHA-256 和匹配方式。[FreeCAD、QCAD 与 NotoCAD 原生导出证据](examples/cad-ocs/README.md)来自项目自建模型，按 Apache-2.0 分发。CAD 软件及其扩展按其自身条款使用，安装包不随本项目分发。六个自建AC1009模型另见[专用许可](examples/r12-validation/LICENSE.md)及[来源清单](examples/r12-validation/provenance.json)，不混用第三方MIT身份。
 
 **位置**：`testdata/ezdxf/`（47 个 `.dxf` 文件）
@@ -55,6 +59,8 @@ SOFTWARE.
 ---
 
 ## 2. ezdxf（API、格式资料与公式参考）
+
+格式与坐标规则另参照 Autodesk [R12 DXF Reference](https://forums.autodesk.com/autodesk/attachments/autodesk/autocad-lt-forum-en/25135/1/DXF%20Reference.pdf)、[任意轴算法](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-DXF/files/GUID-E19E5B42-0CC7-4EBA-B29F-5E1D595149EE.htm)及[坐标系统分类](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-D99F1509-E4E4-47A3-8691-92EA07DC88F5.htm)。对应实现和验证范围见 [R12 矩阵](docs/r12-profile.md)。这些资料仅用作规范参考，未随库重新分发，下面的 MIT 条款仅适用于相应的 ezdxf 内容。
 
 **来源**：[ezdxf](https://ezdxf.mozman.at/) —— Python 的 DXF 读写框架，MIT 许可证
 （文本同上）。
