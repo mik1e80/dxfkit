@@ -51,6 +51,7 @@ moon run examples/r12-validation/external
 
 | 身份 | 对应范围 |
 | --- | --- |
+| 0.3.2／`v0.3.2` | 文件截断、换段及诊断上限回归见[发布验证](acceptance-0.3.2.md) |
 | 0.3.1／`v0.3.1` | 退化轮廓、零长度边回归与同提交部署见[发布验证](acceptance-0.3.1.md) |
 | 0.3.0／`v0.3.0` | 模型与纸空间分离、BricsCAD 原件重放、54 项验收场景见[十二月验收说明](acceptance-0.3.0.md) |
 | 0.2.1／`v0.2.1` | BricsCAD 拟合网格修复、Mooncakes 包、历史 Pages 部署及原工具链的同源码验证见[验收记录](acceptance-0.2.1.md) |

@@ -1,6 +1,6 @@
 # dxfkit 0.3.1 发布验证
 
-[GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.1) · [Mooncakes 0.3.1](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.1) · [线上演示](https://mik1e80.github.io/dxfkit/)
+[GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.1) · [Mooncakes 0.3.1](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.1)
 
 本版修复浮点舍入导致的退化漏报。以 `(0,0)`、`(0.1,0.7)`、`(0.3,2.1)` 为顶点的闭合 POLYLINE 会报告退化。回归测试还核对具有可分辨夹角的闭环和原点附近的真实短边。
 
