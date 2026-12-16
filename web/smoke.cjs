@@ -61,6 +61,17 @@ assert.match(report.textContent,/毫米/);
 assert.match(report.textContent,/不构成可加工保证/);
 assert.match(document.getElementById('preview').innerHTML,/<svg/);
 const spaceResult = JSON.parse(context.analyze(input('space-validation/models/01-paper-masks-model-gap.dxf'), 0, 0.05));
+for (const angle of [0, 1, 45, 90]) {
+  for (const spacing of [0.01, 0.30]) {
+    const radians = angle * Math.PI / 180;
+    const circle = (x,y) => '0\nCIRCLE\n8\nCUT\n10\n'+x+'\n20\n'+y+'\n40\n10\n';
+    const data = '0\nSECTION\n2\nENTITIES\n'+circle(0,0)+
+      circle((20+spacing)*Math.cos(radians),(20+spacing)*Math.sin(radians))+'0\nENDSEC\n0\nEOF\n';
+    const result = JSON.parse(context.analyze(Buffer.from(data).toString('base64'),0.2,0.05));
+    assert.equal(result.strictPass,spacing > 0.2,'circle gap '+spacing+' at '+angle+' degrees');
+    if (spacing < 0.2) assert.match(result.report,/最小间隙/);
+  }
+}
 assert.equal(spaceResult.strictPass, false);
 assert.match(spaceResult.report, /模型空间 3 个实体，已隔离纸空间 1 个/);
 assert.match(spaceResult.report, /1 处轮廓没闭合/);

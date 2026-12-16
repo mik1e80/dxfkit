@@ -4,7 +4,7 @@
 
 [接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [本轮维护与验证](docs/maintenance-20261120.md) · [许可与模型来源](docs/licensing.md)
 
-**[0.3.2](docs/acceptance-0.3.2.md)** 补齐文件截断和意外换段时未闭合表、块及子实体序列的诊断。模型空间隔离和退化轮廓修复分别从 0.3.0 和 0.3.1 起提供。见[版本与验证索引](docs/december-2026/evidence-index.md)。
+**当前 main 修复了独立闭合轮廓的净距漏报。** 需要该修复时请检出 main，按下方源码命令运行。固定标签 [v0.3.2](docs/acceptance-0.3.2.md) 包含截断诊断修复，Mooncakes 经验证的安装版本为 0.3.1。两者均早于此次净距修复。
 
 处理外部图纸前请查看[安全使用边界](SECURITY.md)与[11月7日整改记录](docs/security-20261107.md)。当前源码加入读取/几何预算、统一结构警告、分叉连接诊断和网页Worker；已发布0.1.1及历史Pages不含这些新增防护。[机器能力矩阵](docs/capabilities.json)分别描述记录、字段、几何与检查状态。
 
@@ -41,9 +41,12 @@ moon run cli svg examples/plate.dxf > plate.svg
 
 ## 版本与使用入口
 
+`stats --by-space` 统计 ENTITIES 顶层记录，合并子实体序列，在块展开前计数。[双布局样例](examples/space-validation/README.md)合计 2 个（模型 1、纸空间 1）。另一个布局保存在 BLOCKS，按名称预览时可读取，不纳入这项统计。
+
 | 版本 | 身份与可用入口 | 验证范围 |
 | --- | --- | --- |
-| 0.3.2 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.2) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.2) · [线上演示](https://mik1e80.github.io/dxfkit/) | [截断诊断修复与定向验证](docs/acceptance-0.3.2.md)及[演示版本记录](https://mik1e80.github.io/dxfkit/dist/release.json) |
+| 线上演示 | [打开 Pages](https://mik1e80.github.io/dxfkit/) | 以[部署记录](https://mik1e80.github.io/dxfkit/dist/release.json)的 `source_commit` 为准 |
+| 0.3.2 源码标签 | [固定源码 804d3fc](https://github.com/mik1e80/dxfkit/tree/v0.3.2) | [截断诊断修复与定向验证](docs/acceptance-0.3.2.md)，截至 2026-12-16 未在 Mooncakes 索引中查到该版本 |
 | 0.3.1 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.1) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.1) | [退化轮廓修复与定向验证](docs/acceptance-0.3.1.md) |
 | 0.3.0 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.0) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.0) | [十二月空间隔离完整验收](docs/acceptance-0.3.0.md) |
 | 0.2.1 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.2.1) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.2.1) | [历史验收](docs/acceptance-0.2.1.md)，包含 BricsCAD 修复及[四后端完整 CI](https://github.com/mik1e80/dxfkit/actions/runs/45405781541) |
@@ -51,7 +54,7 @@ moon run cli svg examples/plate.dxf > plate.svg
 | 已发布 0.1.1 | [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit)，发布源 `dc3acc8` | [发布及 registry 消费记录](docs/mooncakes-0.1.1.md)；不包含新 R12 API |
 | 历史 r2 | [固定标签](https://github.com/mik1e80/dxfkit/tree/submission-0.1.1-20261022-r2)，源码 `94509f3` | [历史完整 CI #26](https://github.com/mik1e80/dxfkit/actions/runs/39761104538)，不用于证明当前 R12 已完成全量验收 |
 
-安装 0.3.2 使用 `moon add mik1e80/dxfkit@0.3.2`。独立消费工程可重跑注册表版本和本地源码的验证。 [独立消费工程](examples/consumer/README.md)
+注册表安装使用 `moon add mik1e80/dxfkit@0.3.1`。2026-12-16 在无本地库覆盖的[独立消费工程](examples/consumer/README.md)中核实依赖来自 registry，Wasm 和 Native 各通过 9 项。该结果仅适用于 0.3.1。
 
 ## 模型与正确性证据
 

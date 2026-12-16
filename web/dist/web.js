@@ -1200,7 +1200,7 @@
   var _M0FP27mik1e806dxfkit29diagnostic__budget__exhaustedN7_2abindS4436 = "诊断达到资源上限；剩余内容未处理，检查不完整";
   var _M0FP27mik1e806dxfkit17expansion__limitsN6recordS4487 = new _M0TP27mik1e806dxfkit12ExpandLimits(10000, 200000, 100000);
   var _M0MP27mik1e806dxfkit10ReadLimits7defaultN6recordS5416 = new _M0TP27mik1e806dxfkit10ReadLimits(67108864, 1048576, 1000000, 200000, 1000, 1048576);
-  var _M0MP27mik1e806dxfkit14GeometryBudget7defaultN6recordS6213 = new _M0TP27mik1e806dxfkit14GeometryBudget(1000000);
+  var _M0MP27mik1e806dxfkit14GeometryBudget7defaultN6recordS6215 = new _M0TP27mik1e806dxfkit14GeometryBudget(1000000);
   var _M0FP27mik1e806dxfkit10code__typeN5tupleS3769 = { _0: 60, _1: 79 };
   var _M0FP27mik1e806dxfkit10code__typeN5tupleS3770 = { _0: 170, _1: 179 };
   var _M0FP27mik1e806dxfkit10code__typeN5tupleS3771 = { _0: 270, _1: 289 };
@@ -1237,10 +1237,10 @@
   var _M0MP27mik1e806dxfkit9TagStream13consume__lineN6constrS5579 = new _M0DTPB6ResultGRP27mik1e806dxfkit8TagValuesE3Err("自定义代码页解码未完成；按Latin-1降级");
   var _M0FP27mik1e806dxfkit21parse__codepage__nameN6recordS5427 = new _M0TPC16string10StringView("ANSI_", 0, 5);
   var _M0FPB4seed = _M0FPB12random__seed();
-  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6214 = new _M0TP27mik1e806dxfkit7Finding("参数", 2, "容差必须是正的有限数字，最小净距必须是非负有限数字");
-  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6215 = new _M0TP27mik1e806dxfkit7Finding("检查覆盖", 1, "几何数值或预览资源超出安全范围；XY检查与SVG未完成");
-  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6216 = new _M0TP27mik1e806dxfkit7Finding("检查覆盖", 1, "没有可检查的二维轮廓；空文件、文字或未支持实体不能作为检查通过的依据");
-  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6217 = new _M0TP27mik1e806dxfkit7Finding("检查覆盖", 1, "几何候选对达到资源上限；后续拓扑/相交/净距检查未完成");
+  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6216 = new _M0TP27mik1e806dxfkit7Finding("参数", 2, "容差必须是正的有限数字，最小净距必须是非负有限数字");
+  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6217 = new _M0TP27mik1e806dxfkit7Finding("检查覆盖", 1, "几何数值或预览资源超出安全范围；XY检查与SVG未完成");
+  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6218 = new _M0TP27mik1e806dxfkit7Finding("检查覆盖", 1, "没有可检查的二维轮廓；空文件、文字或未支持实体不能作为检查通过的依据");
+  var _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6219 = new _M0TP27mik1e806dxfkit7Finding("检查覆盖", 1, "几何候选对达到资源上限；后续拓扑/相交/净距检查未完成");
   var _M0MP27mik1e806dxfkit9SvgWriter6resultN6constrS5203 = new _M0DTPB6ResultGsRP27mik1e806dxfkit8SvgErrorE3Err(1);
   var _M0FP27mik1e806dxfkit12layer__stateN5tupleS5153 = { _0: "#808080", _1: "" };
   var _M0FP27mik1e806dxfkit12layer__stateN5tupleS5154 = { _0: "#808080", _1: "" };
@@ -1301,9 +1301,9 @@
   var _M0MP27mik1e806dxfkit6Record11try__doubleN6constrS4633 = new _M0DTPB6ResultGOdsE3Err("数值非有限");
   var _M0FP27mik1e806dxfkit15group__sectionsN6constrS5290 = "ENTITIES";
   var _M0FP27mik1e806dxfkit15group__sectionsN6constrS5291 = "HEADER";
-  var _M0FP37mik1e806dxfkit3web6decodeN6constrS6401 = new _M0DTPB6ResultGzsE3Err("文件超过64 MiB读取上限");
-  var _M0FP37mik1e806dxfkit3web6decodeN6constrS6402 = new _M0DTPB6ResultGzsE3Err("没有收到文件内容");
-  var _M0FP37mik1e806dxfkit3web6decodeN6constrS6403 = new _M0DTPB6ResultGzsE3Err("文件内容解码失败，可能上传时出错了");
+  var _M0FP37mik1e806dxfkit3web6decodeN6constrS6403 = new _M0DTPB6ResultGzsE3Err("文件超过64 MiB读取上限");
+  var _M0FP37mik1e806dxfkit3web6decodeN6constrS6404 = new _M0DTPB6ResultGzsE3Err("没有收到文件内容");
+  var _M0FP37mik1e806dxfkit3web6decodeN6constrS6405 = new _M0DTPB6ResultGzsE3Err("文件内容解码失败，可能上传时出错了");
   function _M0MPC16string10StringView12unsafe__view(self, start, end) {
     return new _M0TPC16string10StringView(self.str, self.start + start | 0, self.start + end | 0);
   }
@@ -15883,8 +15883,11 @@
     const _p$3 = " 个，归属不明确 ";
     _string_builder.val = `${_string_builder.val}${_p$3}`;
     _M0MPB13StringBuilder13write__objectGiE(_string_builder, self.unknown);
-    const _p$4 = " 个";
+    const _p$4 = " 个（仅 ENTITIES 顶层，合计 ";
     _string_builder.val = `${_string_builder.val}${_p$4}`;
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, (self.model + self.paper | 0) + self.unknown | 0);
+    const _p$5 = " 个，不含仅存于 BLOCKS 的布局）";
+    _string_builder.val = `${_string_builder.val}${_p$5}`;
     return _string_builder.val;
   }
   function _M0MP27mik1e806dxfkit6Report23has__incomplete__checks(self) {
@@ -17056,6 +17059,14 @@
       }
     }
   }
+  function _M0FP27mik1e806dxfkit18joined__open__ends(s, t) {
+    if (s.closed || t.closed) {
+      return false;
+    }
+    const s_last = s.seg === (s.count - 1 | 0);
+    const t_last = t.seg === (t.count - 1 | 0);
+    return s.seg === 0 && (t.seg === 0 && _M0FP27mik1e806dxfkit25same__point__at__roundoff(s.a, t.a)) || (s.seg === 0 && (t_last && _M0FP27mik1e806dxfkit25same__point__at__roundoff(s.a, t.b)) || (s_last && (t.seg === 0 && _M0FP27mik1e806dxfkit25same__point__at__roundoff(s.b, t.a)) || s_last && (t_last && _M0FP27mik1e806dxfkit25same__point__at__roundoff(s.b, t.b))));
+  }
   function _M0FP27mik1e806dxfkit11on__segment(a, b, p) {
     return p.x >= _M0MPC16double6Double3min(a.x, b.x) && (p.x <= _M0MPC16double6Double3max(a.x, b.x) && (p.y >= _M0MPC16double6Double3min(a.y, b.y) && p.y <= _M0MPC16double6Double3max(a.y, b.y)));
   }
@@ -17095,7 +17106,6 @@
     if (opt.min_gap <= 0) {
       return undefined;
     }
-    const tol = opt.tol;
     const _bind = layers.len;
     const _bind$2 = layers.buf;
     let _tmp = 0;
@@ -17165,8 +17175,7 @@
                   const error = s.curve_error + t.curve_error;
                   const search_gap = opt.min_gap + error;
                   if (s.owner !== t.owner && !(t.min_y > s.max_y + search_gap || s.min_y > t.max_y + search_gap)) {
-                    const touching = _M0MP27mik1e806dxfkit4Vec28distance(s.a, t.a) <= tol || (_M0MP27mik1e806dxfkit4Vec28distance(s.a, t.b) <= tol || (_M0MP27mik1e806dxfkit4Vec28distance(s.b, t.a) <= tol || _M0MP27mik1e806dxfkit4Vec28distance(s.b, t.b) <= tol));
-                    if (!touching) {
+                    if (!_M0FP27mik1e806dxfkit18joined__open__ends(s, t)) {
                       const gap = _M0FP27mik1e806dxfkit12segment__gap(s.a, s.b, t.a, t.b);
                       if (gap <= search_gap) {
                         const _p$3 = s.owner;
@@ -17458,7 +17467,7 @@
     const tol = opt.tol;
     const findings = new _M0TPB5ArrayGRP27mik1e806dxfkit7FindingE([], 0);
     if (!_M0FP27mik1e806dxfkit19positive__tolerance(tol) || (!_M0FP27mik1e806dxfkit14finite__number(opt.min_gap) || opt.min_gap < 0)) {
-      return new _M0TP27mik1e806dxfkit6Report(new _M0TPB5ArrayGRP27mik1e806dxfkit7FindingE([_M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6214], 1));
+      return new _M0TP27mik1e806dxfkit6Report(new _M0TPB5ArrayGRP27mik1e806dxfkit7FindingE([_M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6216], 1));
     }
     const _bind = exp.warnings;
     const _bind$2 = _bind.len;
@@ -17476,7 +17485,7 @@
       }
     }
     if (!_M0FP27mik1e806dxfkit18preview__range__ok(exp) || (tol < 1e-100 || (tol > 1e+100 || opt.min_gap > 1e+100))) {
-      _M0MPC15array5Array4pushGRP27mik1e806dxfkit11WorldPlacedE(findings, _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6215);
+      _M0MPC15array5Array4pushGRP27mik1e806dxfkit11WorldPlacedE(findings, _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6217);
       return new _M0TP27mik1e806dxfkit6Report(findings);
     }
     const unsupported = new _M0TPB5ArrayGUsiEE([], 0);
@@ -17573,7 +17582,7 @@
       }
     }
     if (outlines === 0) {
-      _M0MPC15array5Array4pushGRP27mik1e806dxfkit11WorldPlacedE(findings, _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6216);
+      _M0MPC15array5Array4pushGRP27mik1e806dxfkit11WorldPlacedE(findings, _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6218);
     }
     const _bind$9 = exp.placed;
     const _bind$10 = _bind$9.len;
@@ -17604,14 +17613,14 @@
       }
     }
     if (work.stopped) {
-      _M0MPC15array5Array4pushGRP27mik1e806dxfkit11WorldPlacedE(findings, _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6217);
+      _M0MPC15array5Array4pushGRP27mik1e806dxfkit11WorldPlacedE(findings, _M0MP27mik1e806dxfkit7Drawing24check__expansion_2einnerN6recordS6219);
     }
     return new _M0TP27mik1e806dxfkit6Report(findings);
   }
   function _M0MP27mik1e806dxfkit7Drawing16check__expansion(self, opt, exp, budget$46$opt, curve_error) {
     let budget;
     if (budget$46$opt === undefined) {
-      budget = _M0MP27mik1e806dxfkit14GeometryBudget7defaultN6recordS6213;
+      budget = _M0MP27mik1e806dxfkit14GeometryBudget7defaultN6recordS6215;
     } else {
       const _Some = budget$46$opt;
       budget = _Some;
@@ -18190,10 +18199,10 @@
   }
   function _M0FP37mik1e806dxfkit3web6decode(file_base64) {
     if (file_base64.length > 89478488) {
-      return _M0FP37mik1e806dxfkit3web6decodeN6constrS6401;
+      return _M0FP37mik1e806dxfkit3web6decodeN6constrS6403;
     }
     if (file_base64.length === 0) {
-      return _M0FP37mik1e806dxfkit3web6decodeN6constrS6402;
+      return _M0FP37mik1e806dxfkit3web6decodeN6constrS6404;
     }
     let _try_err;
     _L: {
@@ -18209,7 +18218,7 @@
       }
       return new _M0DTPB6ResultGzsE2Ok(_tmp);
     }
-    return _M0FP37mik1e806dxfkit3web6decodeN6constrS6403;
+    return _M0FP37mik1e806dxfkit3web6decodeN6constrS6405;
   }
   function _M0FP37mik1e806dxfkit3web7analyze(file_base64, min_gap, tol) {
     const _bind = _M0FP37mik1e806dxfkit3web6decode(file_base64);

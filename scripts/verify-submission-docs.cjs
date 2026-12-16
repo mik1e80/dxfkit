@@ -22,7 +22,15 @@ const proposal=fs.readFileSync(path.join(root,'docs/submission.md'),'utf8');
 assert(proposal.trimEnd().split(/\r?\n/).length<=30,'Keep the main-contest Markdown brief within 30 lines');
 const acceptanceDoc=`docs/acceptance-${profile.version}.md`;
 assert(readme.includes(profile.version)&&readme.includes(acceptanceDoc),'Current candidate version must be explicit');
-assert.equal(profile.published_version, profile.version);
+for (const file of ['README.md','README.mbt.md','examples/consumer/README.md']) {
+  const text = fs.readFileSync(path.join(root,file),'utf8');
+  const pins = [...text.matchAll(/mik1e80\/dxfkit@(\d+\.\d+\.\d+)/g)].map(m=>m[1]);
+  assert(pins.includes(profile.published_version), file+' must name the tested registry package');
+  if (profile.version !== profile.published_version) {
+    assert(!pins.includes(profile.version) && !text.includes('dxfkit%40'+profile.version),
+      file+' must not advertise the source-only tag as an installable package');
+  }
+}
 assert(fs.existsSync(path.join(root,acceptanceDoc)));
 assert(proposal.includes('acceptance-0.2.1.md')&&proposal.includes('targeted-r12'));
 assert(!proposal.includes('阵列只展开首实例')&&!proposal.includes('非默认 OCS 引用整体跳过'));

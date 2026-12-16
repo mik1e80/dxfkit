@@ -845,7 +845,6 @@ fn check_min_gap(
   if opt.min_gap <= 0.0 {
     return
   }
-  let tol = opt.tol
   for (layer, segs) in layers {
     if segs.length() < 2 {
       continue
@@ -872,12 +871,7 @@ fn check_min_gap(
         let search_gap = opt.min_gap + error
         if s.owner != t.owner &&
           !(t.min_y > s.max_y + search_gap || s.min_y > t.max_y + search_gap) {
-          // 端点相接的（串成一条轮廓的邻居）不算净距问题
-          let touching = s.a.distance(t.a) <= tol ||
-            s.a.distance(t.b) <= tol ||
-            s.b.distance(t.a) <= tol ||
-            s.b.distance(t.b) <= tol
-          if !touching {
+          if !joined_open_ends(s, t) {
             let gap = segment_gap(s.a, s.b, t.a, t.b)
             if gap <= search_gap {
               let a = s.owner.min(t.owner).to_int64()
@@ -915,6 +909,21 @@ fn check_min_gap(
       })
     }
   }
+}
+
+///|
+/// Only the first and last vertices of open paths can form a path join.
+/// Interior samples and the arbitrary seam of a closed curve are not ends.
+fn joined_open_ends(s : CutSeg, t : CutSeg) -> Bool {
+  if s.closed || t.closed {
+    return false
+  }
+  let s_last = s.seg == s.count - 1
+  let t_last = t.seg == t.count - 1
+  (s.seg == 0 && t.seg == 0 && same_point_at_roundoff(s.a, t.a)) ||
+  (s.seg == 0 && t_last && same_point_at_roundoff(s.a, t.b)) ||
+  (s_last && t.seg == 0 && same_point_at_roundoff(s.b, t.a)) ||
+  (s_last && t_last && same_point_at_roundoff(s.b, t.b))
 }
 
 ///|

@@ -209,6 +209,8 @@ fn Drawing::classify_space(
 }
 
 ///|
+/// Counts top-level ENTITIES before expansion. Named layouts stored only
+/// in BLOCKS can be previewed separately and are not included in this count.
 pub fn Drawing::space_counts(self : Drawing) -> SpaceCounts {
   self.classify_space().counts
 }
@@ -224,7 +226,7 @@ fn same_check_space(requested : EntitySpace, actual : EntitySpace) -> Bool {
 
 ///|
 pub fn SpaceCounts::to_text(self : SpaceCounts) -> String {
-  "检查范围：模型空间 \{self.model} 个实体，已隔离纸空间 \{self.paper} 个，归属不明确 \{self.unknown} 个"
+  "检查范围：模型空间 \{self.model} 个实体，已隔离纸空间 \{self.paper} 个，归属不明确 \{self.unknown} 个（仅 ENTITIES 顶层，合计 \{self.model + self.paper + self.unknown} 个，不含仅存于 BLOCKS 的布局）"
 }
 
 ///|

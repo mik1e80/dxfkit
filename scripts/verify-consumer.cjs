@@ -22,6 +22,7 @@ const unpacked = option('--library', null);
 assert(!registry || !unpacked, '--library and --registry select different sources');
 const profile = require('../reproduction.json');
 const legacyVersion = profile.legacy_consumer_version ?? profile.published_version;
+const expectedVersion = registry ? (r12 ? profile.published_version : legacyVersion) : profile.version;
 const example = path.join(root, 'examples/consumer');
 const temporaryRoot = fs.realpathSync(os.tmpdir());
 const work = fs.mkdtempSync(path.join(temporaryRoot, 'dxfkit-consumer-'));
@@ -48,7 +49,7 @@ try {
     const old = `${profile.module}@${legacyVersion}`;
     const source = fs.readFileSync(manifest, 'utf8');
     assert(source.includes(old), 'Consumer dependency pin differs from the release profile');
-    fs.writeFileSync(manifest, source.replace(old, `${profile.module}@${profile.version}`));
+    fs.writeFileSync(manifest, source.replace(old, `${profile.module}@${expectedVersion}`));
   }
   const library = path.resolve(unpacked || root).replaceAll('\\', '/');
   if (!registry) fs.writeFileSync(path.join(work, 'moon.work'),
@@ -82,7 +83,8 @@ try {
       assert(found, 'Consumer failed to resolve dxfkit');
       if (registry) assert.equal(found.source.kind, 'registry', 'Consumer must resolve dxfkit from registry');
       else assert.notEqual(found.source.kind, 'registry', 'Consumer must resolve the supplied source');
-      assert.equal(found.version, r12 || !registry ? profile.version : legacyVersion, 'Unexpected resolved version');
+      assert.equal(found.version, expectedVersion, 'Unexpected resolved version');
+      console.log('Resolved', found.name, found.version, found.source.kind);
       resolvedLibrary = {module: found.name, version: found.version, source: found.source.kind};
     }
     if (r12) run('r12-records-ocs-array-bricscad-fit', ['test', '--package', 'example/dxfkit-consumer', '--file', 'r12_consumer_test.mbt', '--target', target,

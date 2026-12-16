@@ -28,6 +28,8 @@ const spaceFixture = 'examples/space-validation/models/01-paper-masks-model-gap.
 const spaceReport = run(['check',spaceFixture,'--space','model','--strict'],1,/1 处轮廓没闭合/);
 assert.match(spaceReport,/模型空间 3 个实体，已隔离纸空间 1 个/);
 run(['stats',spaceFixture,'--by-space'],0,/模型空间 3 个实体，已隔离纸空间 1 个/);
+run(['stats','examples/space-validation/models/02-layout-and-shared-inserts.dxf','--by-space'],0,
+  /模型空间 1 个实体，已隔离纸空间 1 个，归属不明确 0 个（仅 ENTITIES 顶层，合计 2 个，不含仅存于 BLOCKS 的布局）/);
 assert(!run(['svg',spaceFixture,'--space','model'],0,/<svg/).includes('points="0,60 0,0"'));
 assert(run(['svg',spaceFixture,'--space','paper'],0,/<svg/).includes('points="0,60 0,0"'));
 run(['check','testdata/ezdxf/Minimal_DXF_AC1009.dxf','--strict'],1,/没有可检查的二维轮廓/);

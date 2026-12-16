@@ -321,6 +321,62 @@ test "净距够宽不报" {
 }
 
 ///|
+test "clearance between closed circles cannot be waived at tessellation vertices" {
+  for
+    (x, y) in [
+      ("20.01", "0"),
+      ("20.00695238", "0.34922265"),
+      ("14.14920669", "14.14920669"),
+      ("0", "20.01"),
+      ("20.1", "0"),
+      ("20.3", "0"),
+    ] {
+    let d = drawing_utf8(
+      "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n" +
+      "0\nCIRCLE\n8\nCUT\n10\n0\n20\n0\n40\n10\n" +
+      "0\nCIRCLE\n8\nCUT\n10\n" +
+      x +
+      "\n20\n" +
+      y +
+      "\n40\n10\n0\nENDSEC\n0\nEOF\n",
+    )
+    for tol in [0.05, 0.005] {
+      let r = d.check({ tol, min_gap: 0.2, })
+      assert_eq(r.passes_strict(), x == "20.3")
+      if x == "20.3" {
+        assert_true(r.findings.is_empty())
+      } else if x == "20.1" && tol == 0.05 {
+        assert_true(r.has_incomplete_checks())
+      } else {
+        assert_true(first_of(r, "最小间隙") is Some(_))
+      }
+    }
+  }
+}
+
+///|
+test "clearance at an interior polyline vertex is not an open path join" {
+  let d = drawing_utf8(
+    "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n90\n3\n10\n0\n20\n0\n10\n5\n20\n0\n10\n10\n20\n0\n" +
+    "0\nLINE\n10\n5\n20\n0.01\n11\n5\n21\n5\n0\nENDSEC\n0\nEOF\n",
+  )
+  assert_true(
+    first_of(d.check({ tol: 0.05, min_gap: 0.2, }), "最小间隙") is Some(_),
+  )
+}
+
+///|
+test "clearance distinguishes a real gap between open ends from a shared endpoint" {
+  let d = drawing_utf8(
+    "0\nSECTION\n2\nENTITIES\n0\nLINE\n10\n0\n20\n0\n11\n5\n21\n0\n" +
+    "0\nLINE\n10\n5\n20\n0.01\n11\n5\n21\n5\n0\nENDSEC\n0\nEOF\n",
+  )
+  assert_true(
+    first_of(d.check({ tol: 0.05, min_gap: 0.2, }), "最小间隙") is Some(_),
+  )
+}
+
+///|
 test "端点相接的轮廓不算净距问题" {
   // L 形的两条线在拐角相接——那是串接，不是窄缝
   let d = drawing_utf8(
