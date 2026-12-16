@@ -19,7 +19,7 @@ moon run . --target wasm --deny-warn -- fixtures/normal.dxf --strict
 
 ## 通过 Mooncakes 使用
 
-仓库根目录执行下列命令会创建独立工程，从 Mooncakes 安装 `mik1e80/dxfkit@0.3.1`，核对依赖来源并运行九项用例。版本由 reproduction.json 的 published_version 指定。2026-12-16 两个后端各通过 9 项，覆盖 AC1009 原始记录、非默认 OCS、阵列列号、WCS 端点及 BricsCAD 原件的 56 个拟合样点。去掉 `--registry` 才是对本地源码的验证。
+仓库根目录执行下列命令会创建独立工程，从 Mooncakes 安装 `mik1e80/dxfkit@0.3.3`，核对依赖来源并运行九项用例。版本由 reproduction.json 的 published_version 指定。用例覆盖 AC1009 原始记录、非默认 OCS、阵列列号、WCS 端点及 BricsCAD 原件的 56 个拟合样点。去掉 `--registry` 可验证本地源码。
 
 ```sh
 moon update
