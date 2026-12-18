@@ -2,7 +2,7 @@
 
 [固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.2) · [同提交部署记录](https://github.com/mik1e80/dxfkit/actions/runs/49119439332)
 
-截至 2026-12-16，Mooncakes 索引中未找到 0.3.2。以下命令验证源码。[独立注册表验证](../examples/consumer/README.md)使用 0.3.1，不能证明 0.3.2 的安装或新功能。
+0.3.2 仅有源码标签及历史部署，未单独发布到 Mooncakes。以下命令用于检出该标签后验证源码。包含截断诊断与净距修复的安装版本见 [0.3.3 注册表验证](acceptance-0.3.3.md)。
 
 本版修复文件直接截断或异常进入下一段时遗漏的 ENDTAB、ENDBLK 和 SEQEND 诊断。若结构遍历因警告数到达上限而停止，报告检查不完整，避免凭未访问的后缀推断 EOF 缺失。正常闭合的嵌套结构保留原有行为。
 

@@ -29,6 +29,8 @@ node scripts/verify-consumer.cjs --registry --r12 --target native
 
 验证需要访问 Mooncakes。省略 `--r12` 可重跑 `0.1.1` 的八项历史兼容用例。
 
+九项结果中的库测试包含四个断言场景。除 R12 阵列与 BricsCAD 网格外，[测试源码](r12-check/r12_consumer_test.mbt)还会逐度旋转两个圆，并检查 AC1027 双布局图的 ENTITIES 计数和各布局输出。请使用 main 分支的验证脚本复核已发布的 0.3.3 包。原发布标签中的脚本只包含前两个场景。
+
 正常样例的关键输出：
 
 ```text

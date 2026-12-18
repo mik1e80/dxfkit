@@ -2,7 +2,7 @@
 
 当前维护新增[诊断洪泛与维护记录](maintenance-20261116.md)、[模型来源和验证层次](testing.md)、[许可适用范围](licensing.md)、[兼容性](compatibility.md)、[资源预算](resource-limits.md)及[R12分层清单](r12-conformance-matrix.md)。本轮只做必要验证，下面保留此前各轮证据入口。
 
-[v0.3.2](acceptance-0.3.2.md) 包含截断诊断修复，采用定向验证。空间隔离的完整验收和后续补丁的验证记录见[十二月证据索引](december-2026/evidence-index.md)。
+[v0.3.3](acceptance-0.3.3.md) 包含净距和截断诊断修复，提供 Wasm、Native 注册表验证。仅查阅截断修复的历史源码时可使用 [v0.3.2](acceptance-0.3.2.md)。空间隔离的完整验收和后续补丁记录见[十二月证据索引](december-2026/evidence-index.md)。
 
 历史版本 `v0.2.1` / `e07ec17` 的[一页 PDF](../output/pdf/dxfkit-submission-one-page.pdf)、[完整 CI](https://github.com/mik1e80/dxfkit/actions/runs/45405781541)和[验收说明](acceptance-0.2.1.md)仅用于追溯。早期 R12 整改见[历史说明](resubmission-20261027.md)、[证据索引](resubmission-evidence.md)和[退回响应](review-response.md)。
 
