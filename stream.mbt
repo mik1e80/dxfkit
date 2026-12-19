@@ -31,6 +31,7 @@ pub(all) struct TagStream {
   priv mut pending : Int32?
   priv warn : Array[String]
   priv mut enc : Encoding?
+  priv mut inferred : Bool
   priv mut finished : Bool
   priv mut eof_seen : Bool
   priv mut skip_lf : Bool
@@ -74,6 +75,7 @@ fn make_tag_stream(
     pending: None,
     warn: [],
     enc: None,
+    inferred: false,
     finished: false,
     eof_seen: false,
     skip_lf: false,
@@ -142,7 +144,9 @@ pub fn TagStream::feed(self : TagStream, chunk : Bytes) -> Array[Tag] {
     }
     if self.enc is None {
       self.prefix.push(byte)
-      if self.prefix.length() == 1024 {
+      let n = self.prefix.length()
+      // Geometric retries keep total probe work linear even with long comments.
+      if n >= 1024 && (n & (n - 1)) == 0 {
         self.choose_encoding(out)
       }
     } else {
@@ -192,8 +196,18 @@ pub fn TagStream::encoding(self : TagStream) -> Encoding? {
 
 ///|
 fn TagStream::choose_encoding(self : TagStream, out : Array[Tag]) -> Unit {
-  let enc = decide_encoding(Bytes::from_array(self.prefix))
+  let (enc, ready, inferred) = encoding_probe(Bytes::from_array(self.prefix))
+  if !ready && !self.finished && self.prefix.length() < ENCODING_LIMIT {
+    return
+  }
   self.enc = Some(enc)
+  self.inferred = inferred
+  if !ready && self.prefix.length() >= ENCODING_LIMIT {
+    self.warning(
+      "前 64 KiB 未能确定编码，回退 CP1252；文字可能失真",
+    )
+    self.inferred = false
+  }
   if enc.is_fallback() && self.decoder is None {
     self.warning(
       "未支持的\{enc.to_display()}按Latin-1降级解码；文字可能失真",
@@ -214,6 +228,15 @@ fn TagStream::consume_byte(
   byte : Byte,
   out : Array[Tag],
 ) -> Unit {
+  if self.inferred && byte >= b'\x80' {
+    self.inferred = false
+    self.warning(
+      "缺少版本或代码页声明，非 ASCII 数据按 CP1252 解码；文字可能失真",
+    )
+    if self.limited {
+      return
+    }
+  }
   if self.skip_lf {
     self.skip_lf = false
     if byte == b'\n' {

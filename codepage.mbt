@@ -25,34 +25,45 @@ pub(all) enum Encoding {
 ///|
 /// 从文件开头判断该用什么编码。
 ///
-/// 仅探测前1024字节；声明不在这个范围时会使用回退编码。
+/// 最多探测前 64 KiB。需要回退诊断时使用 TagStream。
 pub fn decide_encoding(data : Bytes) -> Encoding {
+  encoding_probe(data).0
+}
+
+///|
+const ENCODING_LIMIT = 65536
+
+///|
+// Encoding, definitive header boundary, and whether CP1252 was inferred.
+fn encoding_probe(data : Bytes) -> (Encoding, Bool, Bool) {
   if utf8_bom(data) {
-    return Utf8
+    return (Utf8, true, false)
   }
-  let (version, codepage) = probe_header_encoding(data)
+  let (version, codepage, ended) = probe_header_encoding(data)
   if version >= "AC1021" {
-    Utf8
+    (Utf8, true, false)
   } else if version == "" || codepage == "" {
-    Cp1252
+    (Cp1252, ended, true)
   } else {
-    parse_codepage_name(codepage)
+    (parse_codepage_name(codepage), true, false)
   }
 }
 
 ///|
 /// 代码页名（`ANSI_936`）→ 编码。
-fn parse_codepage_name(name : String) -> Encoding {
+fn parse_codepage_name(raw : String) -> Encoding {
+  let name = raw.to_upper()
   if name == "ANSI_1252" {
     Cp1252
   } else if name.has_prefix("ANSI_") {
     let digits = name[5:].to_owned()
-    let n = @string.parse_double(digits) catch { _ => return Cp1252 }
-    if n.is_nan() || n.is_inf() || n != n.round() {
-      Cp1252
-    } else {
-      Other(n.to_int())
+    guard digits.length() <= 5 else { return Other(0) }
+    let mut n = 0
+    for ch in digits {
+      guard ch >= '0' && ch <= '9' else { return Other(0) }
+      n = n * 10 + ch.to_int() - 48
     }
+    Other(n)
   } else {
     Cp1252
   }
@@ -74,8 +85,8 @@ fn code_point_to_char(c : Int32) -> Char {
 ///|
 /// Match complete tag pairs within the HEADER segment. Comments and values
 /// in later segments cannot be mistaken for encoding declarations.
-fn probe_header_encoding(data : Bytes) -> (String, String) {
-  let limit = data.length().min(1024)
+fn probe_header_encoding(data : Bytes) -> (String, String, Bool) {
+  let limit = data.length().min(ENCODING_LIMIT)
   let mut offset = 0
   let mut group : Int32? = None
   let mut awaiting_section = false
@@ -107,11 +118,14 @@ fn probe_header_encoding(data : Bytes) -> (String, String) {
         let value = bytes_to_ascii(data, from, to)
         if code == 0 {
           if in_header {
-            break
+            return (version, codepage, true)
           }
           awaiting_section = value == "SECTION"
         } else if code == 2 && awaiting_section {
           in_header = value == "HEADER"
+          if !in_header {
+            return (version, codepage, true)
+          }
           awaiting_section = false
         } else if in_header {
           if code == 9 {
@@ -128,7 +142,7 @@ fn probe_header_encoding(data : Bytes) -> (String, String) {
       }
     }
   }
-  (version, codepage)
+  (version, codepage, false)
 }
 
 ///|

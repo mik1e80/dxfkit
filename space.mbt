@@ -148,6 +148,11 @@ fn Drawing::classify_space(
     let mut i = 0
     while i < input.length() {
       let record = input[i]
+      // The raw document retains stray terminators for structural diagnostics.
+      if record.kind == "SEQEND" {
+        i += 1
+        continue
+      }
       let mut end = i + 1
       let child = match record.kind {
         "POLYLINE" => "VERTEX"

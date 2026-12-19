@@ -47,12 +47,13 @@ fn shx_column(
   for ch in text {
     if packed_code(ch) is Some(id) {
       let state : ShxPen = {
+        paired: None,
         paths,
         marks: [],
         path: None,
         at: Vec2::new(0.0, -advance),
         scale: 1.0 / big.above,
-        drawing: false,
+        drawing: true,
         vertical: true,
         budget,
       }
@@ -64,7 +65,14 @@ fn shx_column(
       advance += if drop > 0.0 { drop } else { cell }
     } else {
       let glyph : Array[Array[Vec2]] = []
-      let glyph_width = shx_glyph(primary, ch.to_int(), 0.0, glyph, budget)
+      let glyph_width = shx_glyph(
+        primary,
+        ch.to_int(),
+        0.0,
+        glyph,
+        budget,
+        paired=big,
+      )
       column_width = column_width.max(glyph_width)
       let offset = Vec2::new(-glyph_width * 0.5, -advance - 1.0)
       for path in glyph {

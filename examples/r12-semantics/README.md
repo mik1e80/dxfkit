@@ -94,3 +94,25 @@ moon run examples/r12-semantics/runner --target wasm --deny-warn -- compare-mesh
 
 1. 在有权使用的旧版 CAD 中导入控制框。对支持这些命令的 AutoCAD 版本，设置 `SURFTYPE=6`、`SURFU=7`、`SURFV=6`，选中图层 `FITINPUT` 的唯一网格，执行 `PEDIT` 的 Smooth Surface，再用 `DXFOUT` 导出未改写的 ASCII DXF。保留 CAD 版本、导出选项、操作记录和文件哈希。密度设置与导出的实际样点数分别记录。 [Autodesk PEDIT 网格选项](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-MAC-Core/files/GUID-88A3C094-3001-439D-8AE8-6F57412AFE70.htm) · [AutoCAD R12 DXF 参考](https://damassets.autodesk.net/content/dam/autodesk/www/developer-network/platform-technologies/autocad-dxf-archive/acad_r12_dxf.pdf)
 2. 用上面的 `compare-mesh` 命令读取原始导出。确认父网格的拟合类型和控制点数、样点数均符合实际导出，再保存导出文件、许可依据及逐点 CSV。真实证据以实际采样结果为准，即使超出容差也应保留原始差异。
+
+## 本地 SHX 抽查
+
+使用有权读取的 BricsCAD V20 中文版 Fonts 目录，在仓库根目录执行以下 PowerShell 命令。字体文件不随项目分发。
+
+```powershell
+$fonts = Get-ChildItem 'C:/Program Files/Bricsys/BricsCAD V20 zh_CN/Fonts' -Filter *.shx
+moon run examples/r12-semantics/runner --deny-warn -- shx $fonts.FullName
+```
+
+本次 17 份字体均能加载，无索引恢复警告。下表记录指定字形的非空路径数。不同字体收录的字符有差异，如 amgdt.shx 未能生成 é 和 €，不能据此推断全部字符覆盖。
+
+| 字体 | 十进制字形编号 | 路径数 |
+| --- | --- | --- |
+| complex.shx | 65、233、8364 | 5、4、5 |
+| hangul.shx | 45303 | 4 |
+| japanese.shx | 39255 | 17 |
+| trad_chin.shx | 41312 | 1 |
+
+后三个编号来自各文件的 BIGFONT 索引。空名称的零字节曾导致三个字形都返回空路径。此处只检查解码和笔画输出。没有独立 CAD 坐标真值支持统一加入 `(W+1)/W` 修正，扩展子形仍按声明宽度缩放。
+
+无需商业字体即可运行 `moon test quality_four_wbtest.mbt --target wasm --deny-warn` 和 `moon run examples/r12-semantics/runner --deny-warn`。合成样例覆盖指令 07 大端子形编号、横竖排默认落笔、显式配对子形查找、短一项索引与末编号截为 255、缺 EOF、截断和单字节变异。恢复仅接受能对齐记录边界的有限偏差。配对测试验证查找顺序和共享预算，未比对厂商专用字体的整套排版。

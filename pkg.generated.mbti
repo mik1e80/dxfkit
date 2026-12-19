@@ -600,6 +600,7 @@ pub struct R12ShxFont {
 pub fn R12ShxFont::bigfont_run(Self, Self, String, (Char) -> Int32?, max_work? : Int32) -> Result[R12GlyphRun, String]
 pub fn R12ShxFont::bigfont_vertical_run(Self, Self, String, (Char) -> Int32?, max_work? : Int32) -> Result[R12VerticalGlyphRun, String]
 pub fn R12ShxFont::glyph_run(Self, String, map? : (Char) -> Int32, max_work? : Int32) -> Result[R12GlyphRun, String]
+pub fn R12ShxFont::warnings(Self) -> Array[String]
 
 pub(all) struct R12StyledDimension {
   dimension_lines : Array[(Vec3, Vec3)]

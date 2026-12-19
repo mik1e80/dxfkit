@@ -174,6 +174,33 @@ fn dimension() -> Unit raise {
 ///|
 fn main raise {
   let args = @env.args()
+  if args.length() >= 3 && args[1] == "shx" {
+    for i in 2..<args.length() {
+      let path = args[i]
+      match @dxfkit.load_r12_shx(@fs.read_file_to_bytes(path)) {
+        Err(msg) => println("\{path} ERROR \{msg}")
+        Ok(font) => {
+          println("\{path} loaded, warnings=\{font.warnings().length()}")
+          let codes = if path.has_suffix("hangul.shx") {
+            [45303]
+          } else if path.has_suffix("japanese.shx") {
+            [39255]
+          } else if path.has_suffix("trad_chin.shx") {
+            [41312]
+          } else {
+            [65, 233, 8364]
+          }
+          for code in codes {
+            match font.glyph_run("X", map=_ => code) {
+              Ok(run) => println("\{code} paths=\{run.paths.length()}")
+              Err(msg) => println("\{code} \{msg}")
+            }
+          }
+        }
+      }
+    }
+    return
+  }
   if args.length() == 4 && args[1] == "shape" {
     inspect_shaping(args[2], args[3])
     return

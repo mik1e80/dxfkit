@@ -115,7 +115,7 @@ test "攒够 1024 字节后 feed 边喂边出" {
 ///|
 test "分块喂入的编码判断和整份一致" {
   // 中文逐字节喂入也不能被切坏——值的解码发生在成对之后，
-  // 编码在攒够 1024 字节时（或 finish）就定死了
+  // HEADER 不完整时可继续探测，最迟到 64 KiB 或 finish
   let text = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1027\n0\nENDSEC\n" +
     "0\nSECTION\n2\nENTITIES\n0\nTEXT\n1\n基准孔\n0\nENDSEC\n0\nEOF\n"
   let data = bytes_of(text)

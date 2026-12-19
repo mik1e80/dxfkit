@@ -1,6 +1,7 @@
 ///|
 /// Decoder for AutoCAD-86 SHX stroke fonts.
 pub struct R12ShxFont {
+  priv notices : Array[String]
   priv symbols : Map[Int32, FontBytes]
   priv above : Double
   priv below : Double
@@ -8,6 +9,12 @@ pub struct R12ShxFont {
   priv big_width : Double?
   priv big_extended : Bool
   priv vertical_mode : Bool
+}
+
+///|
+/// Non-fatal index and trailer deviations encountered while loading.
+pub fn R12ShxFont::warnings(self : R12ShxFont) -> Array[String] {
+  self.notices.copy()
 }
 
 ///|
@@ -44,9 +51,23 @@ fn shx_load(file : FontBytes) -> R12ShxFont raise FontError {
   }
   let first = file.le16(24)
   let last = file.le16(26)
-  let count = file.le16(28)
+  let mut count = file.le16(28)
   guard count > 0 && count <= 8192 else {
     raise InvalidFont("SHX 索引数量无效")
+  }
+  let notices = []
+  // Accept one extra index entry only if the lengths account for the file.
+  let mut expected = 30 + 4 * count
+  for i in 0..<count {
+    expected += file.le16(32 + 4 * i)
+  }
+  if count < 8192 && file.size - expected > 4 {
+    let extra = expected + 4 + file.le16(32 + 4 * count)
+    if extra == file.size ||
+      (extra + 3 == file.size && file.ascii_at(extra, "EOF")) {
+      count += 1
+      notices.push("SHX 索引声明少一项")
+    }
   }
   let mut offset = 30 + 4 * count
   let symbols : Map[Int32, FontBytes] = Map([])
@@ -55,16 +76,27 @@ fn shx_load(file : FontBytes) -> R12ShxFont raise FontError {
     let size = file.le16(32 + 4 * i)
     guard !symbols.contains(code) &&
       (i != 0 || code == first) &&
-      (i != count - 1 || code == last) else {
+      (i != count - 1 || code == last || (last == 255 && code > last)) else {
       raise InvalidFont("SHX 索引重复或范围不符")
     }
     let record = file.region(offset, size)
     let begin = shx_after_name(record)
+    guard begin < size && record.u8(size - 1) == 0 else {
+      raise InvalidFont("SHX 字形缺少指令或终止符")
+    }
+    if i == count - 1 && code != last {
+      notices.push("SHX 末编号被截为 255")
+    }
     symbols[code] = record.region(begin, size - begin)
     offset += size
   }
-  guard file.ascii_at(offset, "EOF") && symbols.get(0) is Some(info) else {
-    raise InvalidFont("SHX 缺少字体度量或 EOF")
+  if offset == file.size {
+    notices.push("SHX 在记录边界缺少 EOF")
+  } else if file.size - offset != 3 || !file.ascii_at(offset, "EOF") {
+    raise InvalidFont("SHX 尾部无效")
+  }
+  guard symbols.get(0) is Some(info) else {
+    raise InvalidFont("SHX 缺少字体度量")
   }
   let above = info.u8(0).to_double()
   guard above > 0.0 else { raise InvalidFont("SHX 基准字高为零") }
@@ -72,6 +104,7 @@ fn shx_load(file : FontBytes) -> R12ShxFont raise FontError {
     symbols,
     above,
     below: info.u8(1).to_double(),
+    notices,
     unicode: false,
     big_width: None,
     big_extended: false,
@@ -81,6 +114,7 @@ fn shx_load(file : FontBytes) -> R12ShxFont raise FontError {
 
 ///|
 priv struct ShxPen {
+  paired : R12ShxFont?
   paths : Array[Array[Vec2]]
   marks : Array[Vec2]
   mut path : Array[Vec2]?
@@ -240,10 +274,18 @@ fn shx_execute(
             )
           }
         } else {
-          let sub = if font.unicode { data.le16(i) } else { data.u8(i) }
+          // Opcode 07 uses network byte order, unlike the record index.
+          let sub = if font.unicode { data.u16(i) } else { data.u8(i) }
           i += if font.unicode { 2 } else { 1 }
           if active {
-            shx_execute(font, sub, state, depth + 1)
+            // Only an explicit mixed run may resolve missing subshapes.
+            // Keep the parent pen, recursion depth and work budget.
+            let source = match state.paired {
+              Some(big) if font.big_width is None && !font.symbols.contains(sub) =>
+                big
+              _ => font
+            }
+            shx_execute(source, sub, state, depth + 1)
           }
         }
       8 | 9 | 12 | 13 => {
@@ -381,11 +423,24 @@ fn shx_unicode(file : FontBytes) -> R12ShxFont raise FontError {
   }
   let symbols : Map[Int32, FontBytes] = Map([])
   let mut pos = 31 + len
-  for _ in 1..<count {
+  let notices = []
+  for index in 1..<=count {
+    if index == count {
+      if pos == file.size || (file.size - pos == 3 && file.ascii_at(pos, "EOF")) {
+        break
+      }
+      guard count < 8192 else {
+        raise InvalidFont("SHX Unicode 索引数量超限")
+      }
+      notices.push("SHX Unicode 声明少一项")
+    }
     let id = file.le16(pos)
     let size = file.le16(pos + 2)
     let record = file.region(pos + 4, size)
     let start = shx_after_name(record)
+    guard start < size && record.u8(size - 1) == 0 else {
+      raise InvalidFont("SHX Unicode 字形指令不完整")
+    }
     guard id > 0 && !symbols.contains(id) else {
       raise InvalidFont("SHX Unicode 字形编号重复")
     }
@@ -399,6 +454,7 @@ fn shx_unicode(file : FontBytes) -> R12ShxFont raise FontError {
     symbols,
     above,
     below,
+    notices,
     unicode: true,
     big_width: None,
     big_extended: false,

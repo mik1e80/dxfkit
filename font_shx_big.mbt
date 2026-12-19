@@ -32,6 +32,9 @@ fn shx_bigfont(file : FontBytes) -> R12ShxFont raise FontError {
       3
     } else if has_prefix {
       2
+    } else if code != 0 && size > 1 && record.u8(0) == 0 {
+      // Some exporters store an empty name without a packed code prefix.
+      1
     } else {
       0
     }
@@ -66,6 +69,7 @@ fn shx_bigfont(file : FontBytes) -> R12ShxFont raise FontError {
     below,
     unicode: false,
     big_width: Some(width),
+    notices: [],
     big_extended: remaining == 5,
     vertical_mode: mode != 0,
   }
@@ -78,23 +82,26 @@ fn shx_glyph(
   advance : Double,
   paths : Array[Array[Vec2]],
   budget : FontBudget,
+  paired? : R12ShxFont,
 ) -> Double raise FontError {
   let state : ShxPen = {
+    paired,
     paths,
     marks: [],
     path: None,
     at: Vec2::new(advance, 0.0),
     scale: 1.0 / font.above,
-    drawing: font.big_width is None,
+    drawing: true,
     vertical: false,
     budget,
   }
   shx_execute(font, id, state, 0)
-  guard state.at.x >= advance && state.marks.is_empty() else {
+  guard (font.big_width is Some(_) || state.at.x >= advance) &&
+    state.marks.is_empty() else {
     raise InvalidFont("SHX 前进宽度或坐标栈无效")
   }
   match font.big_width {
-    Some(width) if state.at.x == advance => advance + width / font.above
+    Some(width) if state.at.x <= advance => advance + width / font.above
     _ => state.at.x
   }
 }
@@ -134,7 +141,8 @@ fn shx_mixed(
   for ch in text {
     advance = match packed_code(ch) {
       Some(id) => shx_glyph(big, id, advance, paths, budget)
-      None => shx_glyph(primary, ch.to_int(), advance, paths, budget)
+      None =>
+        shx_glyph(primary, ch.to_int(), advance, paths, budget, paired=big)
     }
   }
   {
@@ -159,6 +167,7 @@ fn shx_primitive(
     raise InvalidFont("BIGFONT 子形尺寸必须为正")
   }
   let child : ShxPen = {
+    paired: None,
     paths: [],
     marks: [],
     path: None,

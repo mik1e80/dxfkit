@@ -1,5 +1,7 @@
 # 第三方内容声明
 
+字体格式核对参考 [ezdxf 的 unifont 子形字节序讨论](https://github.com/mozman/ezdxf/issues/1468)和 [OpenType glyf 格式说明](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf)。本地验证用的 BricsCAD 字体归相应权利人所有，不随仓库或发布包分发。仓库中的合成字体样例见[来源和用途](examples/r12-semantics/README.md)。
+
 本项目自己的代码是 Apache-2.0（见 [LICENSE](LICENSE)）。下面这些内容来自别处，
 按各自的许可证使用。
 

@@ -285,15 +285,18 @@ fn r12_replace_dimension_parts(
   let mut size = 0
   let mut first = true
   for chunk in template.split(marker) {
-    size += chunk.length()
     if !first {
-      size += payload
-      guard size <= 65536 else {
+      guard payload <= 65536 - size else {
         raise InvalidSemantic("标注文字超过长度预算")
       }
+      size += payload
       output.append(parts)
     }
     first = false
+    guard chunk.length() <= 65536 - size else {
+      raise InvalidSemantic("标注文字超过长度预算")
+    }
+    size += chunk.length()
     if !chunk.is_empty() {
       output.push(LabelText(chunk.to_owned()))
     }
