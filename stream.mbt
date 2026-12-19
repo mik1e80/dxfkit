@@ -228,7 +228,10 @@ fn TagStream::consume_byte(
   byte : Byte,
   out : Array[Tag],
 ) -> Unit {
-  if self.inferred && byte >= b'\x80' {
+  if self.inferred &&
+    byte >= b'\x80' &&
+    self.pending is Some(code) &&
+    code_type(code) is Str {
     self.inferred = false
     self.warning(
       "缺少版本或代码页声明，非 ASCII 数据按 CP1252 解码；文字可能失真",
