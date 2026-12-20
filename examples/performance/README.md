@@ -1,5 +1,17 @@
 # 固定线段输入的运行成本
 
+## 三平台压力验证
+
+[GitHub Actions 运行 50632938164](https://github.com/mik1e80/dxfkit/actions/runs/50632938164) 在提交 `7da9cac` 上使用同一版本 moonc 1.0.0-rc1+3c0520448。各平台均通过 30 项 Wasm 定向测试和 1 千、1 万、10 万线段三档断言。下表为十万线段的单次毫秒观测，运行器硬件不同，不用于平台排名。
+
+| 运行器 | 读取 | 展开 | 检查 | SVG |
+| --- | --- | --- | --- | --- |
+| windows-2025 | 1059 | 237 | 260 | 260 |
+| macos-15 | 1429 | 317 | 346 | 340 |
+| ubuntu-24.04 | 1229 | 258 | 287 | 290 |
+
+三个系统在十万线段时都放置 10,000 个实体并报告检查不完整。可手动重跑[工作流](../../.github/workflows/stress.yml)。范围限 Wasm、固定输入和资源上限行为，未测三平台 Native 峰值内存。
+
 ## 提交 6d19c90 的复测
 
 在 [6d19c90](https://github.com/mik1e80/dxfkit/commit/6d19c90162bef57fc99972571fe5713105f6baa3) 根目录连续执行三次 `moon run examples/performance --target wasm --release --deny-warn`。每次启动独立进程，依次生成三种规模的水平线段，未预热或剔除数据。环境为 Windows NT 10.0.26300、Ryzen 9 8945HX、moonc 1.0.0-rc1+3c0520448、moonrun ccd306a。

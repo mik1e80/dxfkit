@@ -174,6 +174,10 @@ fn dimension() -> Unit raise {
 ///|
 fn main raise {
   let args = @env.args()
+  if args.length() == 2 && args[1] == "b8" {
+    bigfont_cad_reference()
+    return
+  }
   if args.length() >= 3 && args[1] == "shx" {
     for i in 2..<args.length() {
       let path = args[i]
@@ -225,6 +229,7 @@ fn main raise {
   rebuild_dimension_cases()
   font_decoders()
   advanced_fonts()
+  bigfont_cad_reference()
   bound_style_cases()
   styled_dimensions()
   vertical_bigfont_case()

@@ -1,6 +1,6 @@
 # 路线图与问题跟踪
 
-开发版进度见[兼容矩阵](compatibility.md)、[字体抽查](../examples/r12-semantics/README.md#本地-shx-抽查)和[三轮基准](../examples/performance/README.md)。已加入 SHX 截断和单字节变异测试。跨平台压力测试和跨 CAD 字形坐标比对仍待补充。
+开发版进度见[兼容矩阵](compatibility.md)、[BricsCAD 子形坐标对照](../examples/r12-semantics/b8/README.md)和[三平台 Wasm 压力验证](../examples/performance/README.md)。已加入 SHX 截断和单字节变异测试。其他 CAD 厂商与不同字体的结果仍需独立验证。
 
 ## 历史计划与当时进度
 

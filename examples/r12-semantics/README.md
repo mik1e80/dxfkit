@@ -113,6 +113,6 @@ moon run examples/r12-semantics/runner --deny-warn -- shx $fonts.FullName
 | japanese.shx | 39255 | 17 |
 | trad_chin.shx | 41312 | 1 |
 
-后三个编号来自各文件的 BIGFONT 索引。空名称的零字节曾导致三个字形都返回空路径。此处只检查解码和笔画输出。没有独立 CAD 坐标真值支持统一加入 `(W+1)/W` 修正，扩展子形仍按声明宽度缩放。
+后三个编号来自各文件的 BIGFONT 索引。空名称的零字节曾导致三个字形都返回空路径。此处只检查解码和笔画输出。另见 [B8 独立 CAD 坐标对照](b8/README.md)，BricsCAD V20 的两组样例均支持按声明宽度缩放。
 
 无需商业字体即可运行 `moon test quality_four_wbtest.mbt --target wasm --deny-warn` 和 `moon run examples/r12-semantics/runner --deny-warn`。合成样例覆盖指令 07 大端子形编号、横竖排默认落笔、显式配对子形查找、短一项索引与末编号截为 255、缺 EOF、截断和单字节变异。恢复仅接受能对齐记录边界的有限偏差。配对测试验证查找顺序和共享预算，未比对厂商专用字体的整套排版。
