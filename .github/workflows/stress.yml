@@ -1,0 +1,44 @@
+name: 跨平台定向压力测试
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stress.yml'
+      - 'examples/performance/*.mbt'
+      - 'stream_wbtest.mbt'
+
+permissions:
+  contents: read
+
+jobs:
+  stress:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      MOONBIT_INSTALL_VERSION: '1.0.0-rc1+3c0520448'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$MOONBIT_INSTALL_VERSION"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - if: runner.os == 'Windows'
+        run: |
+          Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile "$env:RUNNER_TEMP/install.ps1"
+          & "$env:RUNNER_TEMP/install.ps1"
+          "$HOME\.moon\bin" >> $env:GITHUB_PATH
+      - name: Check compiler and prepare dependencies
+        shell: bash
+        run: |
+          moon version --all
+          moon version --all | grep -F "$MOONBIT_INSTALL_VERSION"
+          moon update
+      - name: Scanner mutations and budget boundaries
+        run: moon test stream_wbtest.mbt quality_four_wbtest.mbt security_wbtest.mbt --target wasm --deny-warn
+      - name: 1k, 10k and 100k lines including expansion exhaustion
+        run: moon run examples/performance --target wasm --release --deny-warn
