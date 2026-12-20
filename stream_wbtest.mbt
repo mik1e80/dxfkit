@@ -92,6 +92,64 @@ test "逐字节喂入和整份扫描等价（CRLF 全部被劈开）" {
 }
 
 ///|
+test "mutated DXF tags and diagnostics are independent of chunk boundaries" {
+  let source = bytes_of(
+    "0\r\nSECTION\r\n2\r\nHEADER\r\n9\r\n$ACADVER\r\n1\r\nAC1027\r\n0\r\nENDSEC\r\n0\r\nSECTION\r\n2\r\nENTITIES\r\n0\r\nTEXT\r\n1\r\n中文\r\n10\r\n1.25\r\n20\r\n-3\r\n0\r\nENDSEC\r\n0\r\nEOF\r\n",
+  )
+  for i in 0..<source.length() {
+    for byte in [b'\x00', b'\xff', b'\r', b'\n'] {
+      if byte == source[i] {
+        continue
+      }
+      let data = Bytes::from_array(
+        [
+          for j in 0..<source.length() => if j == i { byte } else { source[j] }
+        ],
+      )
+      let batch = scan_tags(data)
+      let stream = TagStream::new()
+      let tags = stream.feed(data[:i].to_owned())
+      tags.append(stream.feed(data[i:i + 1].to_owned()))
+      tags.append(stream.feed(data[i + 1:].to_owned()))
+      tags.append(stream.finish())
+      assert_same_tags(tags, batch.tags)
+      assert_eq(stream.warnings(), batch.warnings)
+      assert_eq(
+        stream.encoding().unwrap().to_display(),
+        batch.encoding.to_display(),
+      )
+    }
+  }
+}
+
+///|
+test "version line must finish within the encoding probe budget" {
+  let header = b"999\n"
+  let version = b"\n0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1027\n"
+  let tail = bytes_of(
+    "0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nTEXT\n1\n中文\n0\nENDSEC\n0\nEOF\n",
+  )
+  for extra in [0, 1] {
+    let prefix = header +
+      Bytes::make(65536 - header.length() - version.length() + extra, b'x')
+    let s = TagStream::new()
+    assert_true(s.feed(prefix).is_empty())
+    let tags = s.feed(version)
+    tags.append(s.feed(tail))
+    tags.append(s.finish())
+    if extra == 0 {
+      assert_true(s.encoding() is Some(Utf8))
+      assert_true(tags.any(t => t.value.as_string() == "中文"))
+      assert_true(s.warnings().is_empty())
+    } else {
+      assert_true(s.encoding() is Some(Cp1252))
+      assert_eq(s.warnings().length(), 1)
+      assert_true(s.warnings()[0].contains("64 KiB"))
+    }
+  }
+}
+
+///|
 test "攒够 1024 字节后 feed 边喂边出" {
   // 大文件不等 finish：feed 就吐 tag。也顺带验证了「先定编码再吐」
   let sb = StringBuilder()
