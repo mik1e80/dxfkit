@@ -7,6 +7,7 @@ on:
       - '.github/workflows/stress.yml'
       - 'examples/performance/*.mbt'
       - 'stream_wbtest.mbt'
+      - 'near_degenerate_wbtest.mbt'
 
 permissions:
   contents: read
@@ -38,7 +39,7 @@ jobs:
           moon version --all
           moon version --all | grep -F "$MOONBIT_INSTALL_VERSION"
           moon update
-      - name: Scanner mutations and budget boundaries
-        run: moon test stream_wbtest.mbt quality_four_wbtest.mbt security_wbtest.mbt --target wasm --deny-warn
+      - name: Scanner mutations, near-degenerate geometry and budget boundaries
+        run: moon test stream_wbtest.mbt quality_four_wbtest.mbt security_wbtest.mbt near_degenerate_wbtest.mbt --target wasm --deny-warn
       - name: 1k, 10k and 100k lines including expansion exhaustion
         run: moon run examples/performance --target wasm --release --deny-warn

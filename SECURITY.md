@@ -16,6 +16,18 @@
 
 网页在读取前限制16 MiB，使用可终止Worker、15秒检查超时、取消与任务代次隔离；文件字节转移到Worker后再编码。预算仍允许中间表示并存。网页不上传文件；历史Pages演示不会随main自动升级。
 
-当前 XY 检查与预览保守接受零或绝对值在 1e-100 至 1e100 的坐标及相应尺度。超出范围时拒绝完整结论，WCS 可保留原值。使用 CheckOptions 的入口共用 tol，新入口可独立配置离散、平面与比较容差。浮点近退化条件仍需专项验证。
+当前 XY 检查与预览保守接受零或绝对值在 1e-100 至 1e100 的坐标及相应尺度。超出范围时拒绝完整结论，WCS 可保留原值。使用 CheckOptions 的入口共用 tol，新入口可独立配置离散、平面与比较容差。
+
+## 浮点近退化验证
+
+[专项测试](near_degenerate_wbtest.mbt)覆盖五种尺度和三点全部排列下的近共线判定、平移至正负 2^40 后单个与 64 个浮点间隔的区别，以及小角度相交、接触与错开的区分。2026-12-20 在 Windows 上用 Wasm、JS、Native、Wasm GC 各运行三项，全部通过。可运行 `moon test near_degenerate_wbtest.mbt --target wasm --deny-warn`。样本只验证这些判定条件，不保证任意尺度混合或连续变换后仍能恢复低位精度。
+
+## 依赖与公开公告
+
+2026-12-20 对提交 `fe3ef3f` 执行 `moon tree --json`。根库仅导入标准库，模块的注册表依赖为 moonbitlang/async 0.22.1、moonbitlang/x 0.5.5。当天查询 GitHub 的仓库公开安全公告接口，[core](https://github.com/moonbitlang/core/security/advisories)、[async](https://github.com/moonbitlang/async/security/advisories) 和 [x](https://github.com/moonbitlang/x/security/advisories) 均未返回已公开公告。
+
+升级依赖时先用 `node scripts/verify-maintenance.cjs` 核对实际解析版本与固定配置，再用 `gh api --paginate repos/moonbitlang/async/security-advisories` 复核已披露的影响版本，对其余上游逐一替换仓库名。接口不可用时应记录为未核实。仓库公告不覆盖未披露问题、系统库或全部 CVE 数据源，不能据此认定无漏洞。
+
+## 问题报告
 
 普通缺陷请向[GitHub Issues](https://github.com/mik1e80/dxfkit/issues)提供源码SHA、工具链、最小输入、调用入口、预期依据与实际结果。含秘密或可利用细节时，不要贴入公开Issue；如仓库启用私密漏洞报告，使用GitHub Security入口，否则先提交不含利用细节的联系请求。没有声明固定响应时限或全面漏洞/依赖扫描认证。

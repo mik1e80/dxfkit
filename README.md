@@ -2,7 +2,7 @@
 
 把 ASCII DXF 转为可访问的原始记录、实体字段、WCS XYZ、受支持的二维轮廓、诊断和 SVG，供其他 MoonBit 程序、CLI 和浏览器使用。读取基线为 R12（AC1009），其他版本按已实现能力尽力读取。
 
-[接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [本轮维护与验证](docs/maintenance-20261120.md) · [许可与模型来源](docs/licensing.md)
+[接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [开发版变更](CHANGELOG.md) · [许可与模型来源](docs/licensing.md)
 
 **[0.3.3](docs/acceptance-0.3.3.md) 修复了独立闭合轮廓的净距漏报。** 同时包含 [v0.3.2](docs/acceptance-0.3.2.md) 的文件截断诊断。使用 0.3.1 的项目可以直接升级到 0.3.3。
 

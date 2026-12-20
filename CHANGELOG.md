@@ -2,6 +2,11 @@
 
 ## 未发布（0.3.3 之后）
 
+源码清单仍标为 0.3.3。以下改动只在开发分支可用，安装 Mooncakes 0.3.3 时不会获得这些更新。
+
+- [BricsCAD V20 矢量对照](examples/r12-semantics/b8/README.md)验证了两种声明宽度下的 BIGFONT 子形缩放，保留原公式。
+- 增加[三平台 Wasm 压力验证](examples/performance/README.md)及[近退化几何专项测试](near_degenerate_wbtest.mbt)。依赖核对范围见[安全说明](SECURITY.md)。
+
 - 流式编码探测上限由 1024 字节扩至 64 KiB。无法确定编码时提示回退，损坏的数字字段不再重复触发文本警告。
 - 修正 unifont 子形字节序、BIGFONT 初始落笔及空名称处理。显式配对时允许查找缺失子形，通过 `R12ShxFont::warnings()` 查看可恢复的索引与尾标偏差。
 - 游离 SEQEND 保留结构诊断，不计入空间实体。标注替换在追加每段内容前检查长度。
