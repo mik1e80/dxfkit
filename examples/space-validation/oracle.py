@@ -53,8 +53,23 @@ def comparison_segments(lines):
     return sorted(tuple(sorted((point(start), point(end)))) for start, end in lines)
 
 
+def verify_counts(name, model, paper):
+    result = cli("stats", name, "--by-space")
+    assert result.returncode == 0, result.stdout + result.stderr
+    match = re.search(
+        r"模型空间 (\d+) 个实体，已隔离纸空间 (\d+) 个，归属不明确 (\d+) 个"
+        r"（仅 ENTITIES 顶层，合计 (\d+) 个",
+        result.stdout,
+    )
+    assert match, (name, result.stdout)
+    actual = tuple(map(int, match.groups()))
+    assert actual == (model, paper, 0, model + paper), (name, actual)
+
+
 def verify_generated_layouts():
     doc = ezdxf.readfile(ROOT / GENERATED)
+    # The second layout lives in BLOCKS; count its preview separately below.
+    verify_counts(GENERATED, 1, 1)
     result = {}
     for layout in doc.layouts:
         references = list(layout.query("INSERT"))
@@ -92,10 +107,7 @@ def run():
         document = ezdxf.readfile(ROOT / name)
         model = list(document.modelspace())
         paper = [item for layout in document.layouts if not layout.is_modelspace for item in layout]
-        result = cli("stats", name, "--by-space")
-        assert result.returncode == 0, result.stdout + result.stderr
-        counts = tuple(map(int, re.findall(r"\d+", result.stdout)))
-        assert counts == (len(model), len(paper), 0), (name, counts)
+        verify_counts(name, len(model), len(paper))
         row = {"file": name, "format": document.dxfversion, "model": len(model), "paper": len(paper), "unknown": 0}
         if name in (FILES[0], FILES[-1]):
             assert document.dxfversion == "AC1009"
