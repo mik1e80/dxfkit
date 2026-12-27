@@ -636,7 +636,7 @@ fn check_crossings(
         // y 方向粗筛
         if !(t.min_y > s.max_y + tol || s.min_y > t.max_y + tol) {
           if !(s.owner == t.owner && adjacent_segs(s, t)) &&
-            proper_cross(s.a, s.b, t.a, t.b, tol) {
+            proper_cross(s.a, s.b, t.a, t.b) {
             if s.owner == t.owner {
               self_crossed[s.owner] = true
             } else {
@@ -759,23 +759,21 @@ fn adjacent_segs(s : CutSeg, t : CutSeg) -> Bool {
 /// 两段**真正穿过**（交点严格在两段的内部）才算交叉。
 /// 端点相接、共线重叠都不算——前者可能是合法的连接，
 /// 后者归「重复切割」。
-fn proper_cross(
-  a1 : Vec2,
-  a2 : Vec2,
-  b1 : Vec2,
-  b2 : Vec2,
-  tol : Double,
-) -> Bool {
-  // Shared endpoints use the topology tolerance. A nearby endpoint in the
-  // interior of another segment can still be part of a genuine crossing.
-  if a1.distance(b1) <= tol ||
-    a1.distance(b2) <= tol ||
-    a2.distance(b1) <= tol ||
-    a2.distance(b2) <= tol {
+fn proper_cross(a1 : Vec2, a2 : Vec2, b1 : Vec2, b2 : Vec2) -> Bool {
+  // Endpoint closure may use the drawing tolerance, but a strict geometric
+  // crossing cannot be excused just because two otherwise distinct endpoints
+  // are within that tolerance. Only numerical contact is excluded below.
+  let d1 = orient(a1, a2, b1)
+  let d2 = orient(a1, a2, b2)
+  let d3 = orient(b1, b2, a1)
+  let d4 = orient(b1, b2, a2)
+  if !(((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
+    ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))) {
     return false
   }
-  // Use a floating-point roundoff bound for point-on-segment contact.
-  // The drawing tolerance is much wider and would hide near-end crossings.
+  // A transformed endpoint can round to either side of its incident segment.
+  // Retain the numerical contact envelope to avoid reporting such joins as
+  // proper crossings. It is independent of the user's drawing tolerance.
   let scale = a1.x
     .abs()
     .max(a1.y.abs())
@@ -792,12 +790,7 @@ fn proper_cross(
     dist_to_segment(b2, a1, a2) <= roundoff {
     return false
   }
-  let d1 = orient(a1, a2, b1)
-  let d2 = orient(a1, a2, b2)
-  let d3 = orient(b1, b2, a1)
-  let d4 = orient(b1, b2, a2)
-  ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
-  ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
+  true
 }
 
 ///|

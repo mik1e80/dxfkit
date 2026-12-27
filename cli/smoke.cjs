@@ -13,6 +13,10 @@ function run(args,status,pattern) {
   return output;
 }
 run(['check','examples/plate.dxf','--min-gap','0.5','--strict'],0,/不构成可加工保证/);
+for(const tol of ['0.05','0.001']) {
+  const crossed = run(['check','examples/regressions/near-corner-crossing-r12.dxf','--tol',tol,'--strict'],1,/轮廓交叉/);
+  assert.match(crossed,/2 对来自不同实体/);
+}
 run(['check','examples/issues.dxf'],1,/重复切割/);
 run(['check','examples/curves.dxf'],0,/轮廓闭合/);
 run(['check','examples/curves.dxf','--strict'],1);

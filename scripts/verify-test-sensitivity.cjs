@@ -13,6 +13,7 @@ const reportPath = reportIndex >= 0 ? args[reportIndex + 1] : null;
 if (reportIndex >= 0) assert(reportPath, '--report needs a path');
 const geometry = 'geometry_accuracy_wbtest.mbt';
 const checker = 'checker_accuracy_wbtest.mbt';
+const crossingOracle = 'crossing_oracle_wbtest.mbt';
 const mutations = [
   { id:'solid-storage-order-used-as-boundary',file:'flatten.mbt',tests:['review_cases_wbtest.mbt'],
     before:'        points.push(corners[3].xy())',after:'        points.push(corners[2].xy())' },
@@ -41,6 +42,9 @@ const mutations = [
     after: 'if same_check_space(scope, space) || space is PaperSpace(_) {' },
   { id: 'skip-crossings-between-model-entities', file: 'check.mbt', tests: ['space_wbtest.mbt'],
     before: 'cross_pairs += 1', after: 'cross_pairs += 0' },
+  { id: 'mask-crossings-near-distinct-endpoints', file: 'check.mbt', tests: [crossingOracle],
+    before: 'proper_cross(s.a, s.b, t.a, t.b)',
+    after: 'proper_cross(s.a, s.b, t.a, t.b) && s.a.distance(t.a) > tol && s.a.distance(t.b) > tol && s.b.distance(t.a) > tol && s.b.distance(t.b) > tol' },
   { id: 'skip-adjacent-overlap', file: 'check.mbt', tests: ['space_wbtest.mbt'],
     before: 'if over > tol {', after: 'if over > tol && !(s.owner == t.owner && adjacent_segs(s, t)) {' },
   { id: 'inclusive-clearance-threshold', file: 'check.mbt', tests: [checker],
@@ -76,7 +80,7 @@ try {
     if (item.file) fs.copyFileSync(path.join(root, item.file), path.join(work, item.file));
   }
   const result = {suite:'dxfkit-test-sensitivity', target:'wasm-gc',
-    test_sha256:Object.fromEntries([geometry,checker,'entity_wbtest.mbt','review_cases_wbtest.mbt'].map(f => [f,
+    test_sha256:Object.fromEntries([geometry,checker,crossingOracle,'entity_wbtest.mbt','review_cases_wbtest.mbt'].map(f => [f,
       createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')])),
     passed:results.filter(r => r.passed).length,total:results.length,cases:results};
   if(reportPath) fs.writeFileSync(path.resolve(reportPath),JSON.stringify(result,null,2)+'\n');

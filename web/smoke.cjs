@@ -61,6 +61,11 @@ assert.match(report.textContent,/毫米/);
 assert.match(report.textContent,/不构成可加工保证/);
 assert.match(document.getElementById('preview').innerHTML,/<svg/);
 const spaceResult = JSON.parse(context.analyze(input('space-validation/models/01-paper-masks-model-gap.dxf'), 0, 0.05));
+for (const tol of [0.05, 0.001]) {
+  const crossed = JSON.parse(context.analyze(input('regressions/near-corner-crossing-r12.dxf'), 0, tol));
+  assert.equal(crossed.strictPass, false);
+  assert.match(crossed.report, /轮廓交叉.*2 对来自不同实体/);
+}
 for (const angle of [0, 1, 45, 90]) {
   for (const spacing of [0.01, 0.30]) {
     const radians = angle * Math.PI / 180;

@@ -50,9 +50,8 @@ test "shallow crossings remain distinct from endpoint touches and near misses" {
     let c = Vec2::new(-0.5 * s, h)
     for y in [-h, 0.0, h] {
       let d = Vec2::new(0.5 * s, y)
-      let tol = s * 1.0e-8
-      assert_eq(proper_cross(a, b, c, d, tol), y < 0.0)
-      assert_eq(proper_cross(d, c, b, a, tol), y < 0.0)
+      assert_eq(proper_cross(a, b, c, d), y < 0.0)
+      assert_eq(proper_cross(d, c, b, a), y < 0.0)
     }
   }
 }
