@@ -1,5 +1,9 @@
 # 第三方内容声明
 
+## 曲线与几何算法
+
+`spline.mbt` 使用 Boehm 节点插入和 de Casteljau 细分，参见 Piegl 与 Tiller 的 [The NURBS Book](https://doi.org/10.1007/978-3-642-59223-2)。[独立参考点](examples/r12-validation/external/reference.mbt)按 de Boor 递推计算。线段方向、点线距离和投影区间按向量叉积、点积及欧氏距离实现。以上是数学方法说明，仓库未分发书籍内容。下文单列来自 ezdxf 的代码与语料。
+
 字体格式核对参考 [ezdxf 的 unifont 子形字节序讨论](https://github.com/mozman/ezdxf/issues/1468)和 [OpenType glyf 格式说明](https://learn.microsoft.com/en-us/typography/opentype/spec/glyf)。本地验证用的 BricsCAD 字体归相应权利人所有，不随仓库或发布包分发。仓库中的合成字体样例见[来源和用途](examples/r12-semantics/README.md)。
 
 本项目自己的代码是 Apache-2.0（见 [LICENSE](LICENSE)）。下面这些内容来自别处，

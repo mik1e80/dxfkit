@@ -1,6 +1,7 @@
 {
   "schema":"dxfkit-capabilities-v1",
-  "version":"0.3.3",
+  "version":"0.3.4",
+  "extended_review":"Drawing::check_extended only: cross-layer gap, opposite parallel straight neck candidates and uncertain inter-entity curve proximity",
   "baseline":"AC1009 record profile; not complete R12 semantic certification",
   "read_boundary":"within ReadLimits; source caller-owned; exhaustion incomplete",
   "check_plane":"Model space, WCS Z=0; paper layouts have separate previews; CheckTolerances can separate curve/plane/comparison",

@@ -1,5 +1,7 @@
 # 验证材料导航
 
+[0.3.4 验收入口](acceptance-0.3.4.md)列出源码、注册表和站点核对方法。下文各版结果对应各自提交。
+
 当前维护新增[诊断洪泛与维护记录](maintenance-20261116.md)、[模型来源和验证层次](testing.md)、[许可适用范围](licensing.md)、[兼容性](compatibility.md)、[资源预算](resource-limits.md)及[R12分层清单](r12-conformance-matrix.md)。本轮只做必要验证，下面保留此前各轮证据入口。
 
 [v0.3.3](acceptance-0.3.3.md) 包含净距和截断诊断修复，提供 Wasm、Native 注册表验证。仅查阅截断修复的历史源码时可使用 [v0.3.2](acceptance-0.3.2.md)。空间隔离的完整验收和后续补丁记录见[十二月证据索引](december-2026/evidence-index.md)。

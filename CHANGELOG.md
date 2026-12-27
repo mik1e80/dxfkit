@@ -1,8 +1,9 @@
 # 变更记录
 
-## 未发布（0.3.3 之后）
+## 0.3.4
 
-源码清单仍标为 0.3.3。以下改动只在开发分支可用，安装 Mooncakes 0.3.3 时不会获得这些更新。
+- 新增 `Drawing::check_extended`，可选检查跨层净距、直边窄颈候选和曲线近接。普通检查入口保持原范围。
+- 扩展 R12 字段与引用审计。增加四份外部图纸的指定实体坐标对照。见[验证与边界](docs/acceptance-0.3.4.md)。
 
 - [BricsCAD V20 矢量对照](examples/r12-semantics/b8/README.md)验证了两种声明宽度下的 BIGFONT 子形缩放，保留原公式。
 - 增加[三平台 Wasm 压力验证](examples/performance/README.md)及[近退化几何专项测试](near_degenerate_wbtest.mbt)。依赖核对范围见[安全说明](SECURITY.md)。

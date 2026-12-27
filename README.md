@@ -2,15 +2,15 @@
 
 把 ASCII DXF 转为可访问的原始记录、实体字段、WCS XYZ、受支持的二维轮廓、诊断和 SVG，供其他 MoonBit 程序、CLI 和浏览器使用。读取基线为 R12（AC1009），其他版本按已实现能力尽力读取。
 
-[接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [开发版变更](CHANGELOG.md) · [许可与模型来源](docs/licensing.md)
+[接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [版本变更](CHANGELOG.md) · [许可与模型来源](docs/licensing.md)
 
-**[0.3.3](docs/acceptance-0.3.3.md) 修复了独立闭合轮廓的净距漏报。** 同时包含 [v0.3.2](docs/acceptance-0.3.2.md) 的文件截断诊断。使用 0.3.1 的项目可以直接升级到 0.3.3。
+**[0.3.4](docs/acceptance-0.3.4.md)** 提供可选的跨图层净距、窄颈候选和曲线近接检查。默认检查保持同图层规则。
 
 处理外部图纸前请查看[安全使用边界](SECURITY.md)与[11月7日整改记录](docs/security-20261107.md)。当前源码加入读取/几何预算、统一结构警告、分叉连接诊断和网页Worker；已发布0.1.1及历史Pages不含这些新增防护。[机器能力矩阵](docs/capabilities.json)分别描述记录、字段、几何与检查状态。
 
 ## 能做什么
 
-当前内置 UTF-8、CP1252 和 ANSI_936 的 GBK 双字节解码。932、949、950 可由库调用者传入解码器，CLI 与网页默认仍会告警并降级。已发布的 0.3.3 探测前 1024 字节。开发版按需探测至 64 KiB，增加回退警告，修正 SHX 子形、BIGFONT 笔画和游离 SEQEND 计数。见[兼容性](docs/compatibility.md)和[字体实测](examples/r12-semantics/README.md#本地-shx-抽查)。
+当前内置 UTF-8、CP1252 和 ANSI_936 的 GBK 双字节解码。932、949、950 可由库调用者传入解码器，CLI 与网页默认仍会告警并降级。0.3.4 按需探测至 64 KiB，增加回退警告，修正 SHX 子形、BIGFONT 笔画和游离 SEQEND 计数。见[兼容性](docs/compatibility.md)和[字体实测](examples/r12-semantics/README.md#本地-shx-抽查)。
 
 - `read_document` 保留源字节与扫描预算范围内的有序组码记录，诊断段、表、块和子实体序列结构；读取诊断与几何检查分开。
 - 按实体坐标规则转换 OCS→WCS，保留 XYZ；展开 INSERT 的全部行列、三维基点、缩放、旋转和最多八层嵌套，保留实例来源。
@@ -46,6 +46,7 @@ moon run cli svg examples/plate.dxf > plate.svg
 | 版本 | 身份与可用入口 | 验证范围 |
 | --- | --- | --- |
 | 线上演示 | [打开 Pages](https://mik1e80.github.io/dxfkit/) | 以[部署记录](https://mik1e80.github.io/dxfkit/dist/release.json)的 `source_commit` 为准 |
+| 0.3.4 | [固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.4) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.4) | [验证说明](docs/acceptance-0.3.4.md) |
 | 0.3.3 | [固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.3) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.3) | [净距回归及注册表验证](docs/acceptance-0.3.3.md) |
 | 0.3.2 源码标签 | [固定源码 804d3fc](https://github.com/mik1e80/dxfkit/tree/v0.3.2) | [截断诊断修复与定向验证](docs/acceptance-0.3.2.md)，未单独发包 |
 | 0.3.1 | [GitHub 固定源码](https://github.com/mik1e80/dxfkit/tree/v0.3.1) · [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit%400.3.1) | [退化轮廓修复与定向验证](docs/acceptance-0.3.1.md) |
@@ -55,7 +56,7 @@ moon run cli svg examples/plate.dxf > plate.svg
 | 已发布 0.1.1 | [Mooncakes](https://mooncakes.io/docs/mik1e80/dxfkit)，发布源 `dc3acc8` | [发布及 registry 消费记录](docs/mooncakes-0.1.1.md)；不包含新 R12 API |
 | 历史 r2 | [固定标签](https://github.com/mik1e80/dxfkit/tree/submission-0.1.1-20261022-r2)，源码 `94509f3` | [历史完整 CI #26](https://github.com/mik1e80/dxfkit/actions/runs/39761104538)，不用于证明当前 R12 已完成全量验收 |
 
-注册表安装使用 `moon add mik1e80/dxfkit@0.3.3`。[独立消费工程](examples/consumer/README.md)在 Wasm 和 Native 各运行九项用例，并核实依赖版本及来源。
+注册表安装使用 `moon add mik1e80/dxfkit@0.3.4`。[独立消费工程](examples/consumer/README.md)在 Wasm 和 Native 各运行九项用例，并核实依赖版本及来源。
 
 ## 模型与正确性证据
 
@@ -79,7 +80,7 @@ MoonBit 已有 DXF 读写模块及相邻几何、STEP、G-code、位图轮廓和
 
 ## 验证与开发
 
-0.3.3 使用 `moonc v1.0.0-rc1+3c0520448`。历史 0.2.1 对应原发布提交 `e07ec17`，其完整 CI 使用当时固定的 v0.10.14。当前工具链及复现入口见[复现说明](docs/reproducibility.md)。
+0.3.4 使用 `moonc v1.0.0-rc1+3c0520448`。历史 0.2.1 对应原发布提交 `e07ec17`，其完整 CI 使用当时固定的 v0.10.14。当前工具链及复现入口见[复现说明](docs/reproducibility.md)。
 
 日常使用必要的定向检查，不运行整仓库四后端全量：
 
@@ -95,7 +96,7 @@ node scripts/verify-advisor.cjs
 
 [十二月证据索引](docs/december-2026/evidence-index.md) · [0.2.1 一页 PDF](output/pdf/dxfkit-submission-one-page.pdf) · [0.2.1 八月黑客松验收证据](docs/acceptance-0.2.1.md) · [发布与验收流程](docs/release-process.md) · [历史项目说明](docs/submission.md) · [退回意见响应](docs/review-response.md) · [历史证据索引](docs/resubmission-evidence.md) · [材料导航](docs/verification-guide.md) · [路线图](docs/roadmap.md)
 
-十二月交付使用[0.3.0 验收说明](docs/acceptance-0.3.0.md)。上一轮项目说明和一页 PDF 保留 `v0.2.1` / `e07ec17` 及其[完整 CI](https://github.com/mik1e80/dxfkit/actions/runs/45405781541)。正式验收结果以主办方通知为准。
+十二月空间整改基线使用[0.3.0 验收说明](docs/acceptance-0.3.0.md)。上一轮项目说明和一页 PDF 保留 `v0.2.1` / `e07ec17` 及其[完整 CI](https://github.com/mik1e80/dxfkit/actions/runs/45405781541)。正式验收结果以主办方通知为准。
 
 ## 许可
 

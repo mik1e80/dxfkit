@@ -3,7 +3,7 @@
 本表保留现有 47 个 ezdxf 文件，分别记录读取、实体解码输出和独立几何验证。**没有“兼容通过”这一统一结论。**
 
 实测读取 47/47；顶层实体输出 5524，其中 5404 个 is_decoded=true；46 份检查报告标为不完整。
-**整图独立几何真值验证：0/47。** 本轮另对 multi_insert_with_attribs.dxf 的25个FLAG轮廓、100个WCS顶点执行解析矩阵对照；这项部分验证不升级为整张文件认证。其他文件仍仅有离散、展开和检查不变量。
+**整图独立几何真值验证：0/47。** 5 份有部分几何对照，包括 25 个 FLAG 和[另外四份的指定实体](../examples/r12-validation/external/reference.mbt)。
 
 ## 来源与身份
 
@@ -41,17 +41,17 @@
 | [hatch_text_box_in_fill.dxf](../testdata/ezdxf/hatch_text_box_in_fill.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatch_text_box_in_fill.dxf) | 成功 | 4/4 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 HATCH/MTEXT；缺少逐图纸独立几何真值 |
 | [hatch_text_box_in_hole.dxf](../testdata/ezdxf/hatch_text_box_in_hole.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatch_text_box_in_hole.dxf) | 成功 | 4/4 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 HATCH/MTEXT；缺少逐图纸独立几何真值 |
 | [hatch_text_box_overlapping_fill_and_hole.dxf](../testdata/ezdxf/hatch_text_box_overlapping_fill_and_hole.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatch_text_box_overlapping_fill_and_hole.dxf) | 成功 | 4/4 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 HATCH/MTEXT；缺少逐图纸独立几何真值 |
-| [hatches_1.dxf](../testdata/ezdxf/hatches_1.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatches_1.dxf) | 成功 | 32/32 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 HATCH；缺少逐图纸独立几何真值 |
-| [hatches_2.dxf](../testdata/ezdxf/hatches_2.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatches_2.dxf) | 成功 | 11/11 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 HATCH/MTEXT；缺少逐图纸独立几何真值 |
+| [hatches_1.dxf](../testdata/ezdxf/hatches_1.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatches_1.dxf) | 成功 | 32/32 | 2 个对象部分验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0, G2 | 仅字段/元数据 HATCH；224 四角及闭合，2A2 圆弧起止点、方向与半径；未验证整图 |
+| [hatches_2.dxf](../testdata/ezdxf/hatches_2.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/hatches_2.dxf) | 成功 | 11/11 | 1 个对象部分验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0, G2 | 仅字段/元数据 HATCH/MTEXT；21A 三次样条五个有序 de Boor 参考点；未验证整图 |
 | [images.dxf](../testdata/ezdxf/images.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/image/images.dxf) | 成功 | 174/233 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 未解码 IMAGE；仅字段/元数据 MTEXT/TEXT；外部图像未加载；缺少逐图纸独立几何真值 |
 | [insert_bricscad_level_1.dxf](../testdata/ezdxf/insert_bricscad_level_1.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/insert_bricscad_level_1.dxf) | 成功 | 24/24 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
 | [mtext_columns_R2000.dxf](../testdata/ezdxf/mtext_columns_R2000.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/mtext_columns_R2000.dxf) | 成功 | 9/9 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 MTEXT；缺少逐图纸独立几何真值 |
 | [mtext_columns_R2007.dxf](../testdata/ezdxf/mtext_columns_R2007.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/mtext_columns_R2007.dxf) | 成功 | 9/9 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 MTEXT；缺少逐图纸独立几何真值 |
 | [mtext_columns_R2018.dxf](../testdata/ezdxf/mtext_columns_R2018.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/mtext_columns_R2018.dxf) | 成功 | 3/3 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 MTEXT；缺少逐图纸独立几何真值 |
 | [mtext_complex_inline_codes.dxf](../testdata/ezdxf/mtext_complex_inline_codes.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/mtext_complex_inline_codes.dxf) | 成功 | 12/12 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 MTEXT；缺少逐图纸独立几何真值 |
-| [multi_insert_with_attribs.dxf](../testdata/ezdxf/multi_insert_with_attribs.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/multi_insert_with_attribs.dxf) | 成功 | 4/4 | 25个轮廓部分验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 ATTDEF/ATTRIB；关联属性完整布局/阵列复制未重建；已验证25个FLAG的WCS顶点；其余几何未独立验证 |
+| [multi_insert_with_attribs.dxf](../testdata/ezdxf/multi_insert_with_attribs.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/multi_insert_with_attribs.dxf) | 成功 | 4/4 | 25 个对象部分验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 ATTDEF/ATTRIB；关联属性完整布局/阵列复制未重建；已验证25个FLAG的WCS顶点；其余几何未独立验证 |
 | [text.dxf](../testdata/ezdxf/text.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text.dxf) | 成功 | 226/228 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 未解码 VIEWPORT；仅字段/元数据 ATTDEF/ATTRIB/MTEXT/TEXT；关联属性完整布局/阵列复制未重建；缺少逐图纸独立几何真值 |
-| [text_alignments.dxf](../testdata/ezdxf/text_alignments.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text_alignments.dxf) | 成功 | 58/58 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
+| [text_alignments.dxf](../testdata/ezdxf/text_alignments.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text_alignments.dxf) | 成功 | 58/58 | 1 个对象部分验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0, G2 | 仅字段/元数据 TEXT；CIRCLE 49 采样半径、平面与闭合；未验证整图 |
 | [text_fonts.dxf](../testdata/ezdxf/text_fonts.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text_fonts.dxf) | 成功 | 1344/1344 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
 | [text_in_viewports.dxf](../testdata/ezdxf/text_in_viewports.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text_in_viewports.dxf) | 成功 | 18/25 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 未解码 VIEWPORT；仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
 | [text_mirror_shx_font.dxf](../testdata/ezdxf/text_mirror_shx_font.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text_mirror_shx_font.dxf) | 成功 | 672/672 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
@@ -62,7 +62,7 @@
 | [text_stacked_true_type_font.dxf](../testdata/ezdxf/text_stacked_true_type_font.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/text_stacked_true_type_font.dxf) | 成功 | 439/439 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
 | [transform_hatch_pattern.dxf](../testdata/ezdxf/transform_hatch_pattern.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/transform_hatch_pattern.dxf) | 成功 | 24/24 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 HATCH/MTEXT；缺少逐图纸独立几何真值 |
 | [uncommon.dxf](../testdata/ezdxf/uncommon.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/uncommon.dxf) | 成功 | 72/85 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 未解码 3DSOLID/MESH/MULTILEADER/POLYLINE/RAY/VIEWPORT/XLINE；仅字段/元数据 ATTDEF/ATTRIB/DIMENSION/MTEXT；关联属性完整布局/阵列复制未重建；非普通二维 POLYLINE 未生成轮廓；缺少逐图纸独立几何真值 |
-| [valid_lineweights.dxf](../testdata/ezdxf/valid_lineweights.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/valid_lineweights.dxf) | 成功 | 50/50 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
+| [valid_lineweights.dxf](../testdata/ezdxf/valid_lineweights.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/valid_lineweights.dxf) | 成功 | 50/50 | 1 个对象部分验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0, G2 | 仅字段/元数据 TEXT；LINE 2F 两端坐标；未验证整图 |
 | [viewport_frozen_layers.dxf](../testdata/ezdxf/viewport_frozen_layers.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/viewport_frozen_layers.dxf) | 成功 | 7/11 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 未解码 VIEWPORT；仅字段/元数据 TEXT；缺少逐图纸独立几何真值 |
 | [viewports.dxf](../testdata/ezdxf/viewports.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/image/viewports.dxf) | 成功 | 19/36 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 未解码 IMAGE/VIEWPORT；仅字段/元数据 MTEXT/TEXT；缺少逐图纸独立几何真值 |
 | [visibility.dxf](../testdata/ezdxf/visibility.dxf) | [ezdxf](https://github.com/mozman/ezdxf/blob/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf/visibility.dxf) | 成功 | 6/6 | 未独立验证 | R1, R2, R3, R4, E1, E2, G0, G1, C0 | 仅字段/元数据 MTEXT/TEXT；缺少逐图纸独立几何真值 |
@@ -90,6 +90,7 @@ R/E/G/C/A 项均由 [conformance/corpus_wbtest.mbt](../conformance/corpus_wbtest
 | A3 | 带 HEADER 的 Minimal 文件能读出正确的版本号 | HEADER 版本字段 |
 | A4 | 没有 HEADER 段的最小文件：不该崩，也不能假装知道版本 | 版本缺失与 CP1252 回退 |
 | A5 | circle.dxf 声明的是 CP1252 但实际是 UTF-8 | 扫描编码选择 UTF-8 |
+| G2 | 第三方坐标对照 | 独立坐标、弧度和样条对照，详见逐文件限制列 |
 | CLI1 | 空外部最小文件 strict 门禁 | 实际退出 1，报告无可检查轮廓 |
 
 ## 复现与更新

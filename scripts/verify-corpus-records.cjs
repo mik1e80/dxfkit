@@ -54,6 +54,13 @@ assert.equal(observations.length,files.length);
 const byName = new Map(observations.map(row => [row.file,row]));
 assert.equal(byName.size,files.length);
 const metadataKinds = ['3DFACE','HATCH','DIMENSION','TEXT','MTEXT','ATTRIB','ATTDEF'];
+moon(['run','examples/r12-validation/external','--target','wasm','--frozen','--deny-warn']);
+const references = new Map([
+  ['valid_lineweights.dxf',[1,'LINE 2F 两端坐标']],
+  ['text_alignments.dxf',[1,'CIRCLE 49 采样半径、平面与闭合']],
+  ['hatches_1.dxf',[2,'224 四角及闭合，2A2 圆弧起止点、方向与半径']],
+  ['hatches_2.dxf',[1,'21A 三次样条五个有序 de Boor 参考点']],
+]);
 const cases = files.map(file => {
   const observed = byName.get(file);
   assert(observed,`missing observation ${file}`);
@@ -76,8 +83,10 @@ const cases = files.map(file => {
   if ([...observed.entity_warnings,...observed.expansion_warnings].some(s => s.includes('POLYLINE 标志'))) limitations.push('非普通二维 POLYLINE 未生成轮廓');
   if (file === 'xclip.dxf') limitations.push('未加载外部参照/未验证裁剪');
   if (file === 'images.dxf') limitations.push('外部图像未加载');
-  limitations.push(file==='multi_insert_with_attribs.dxf'?'已验证25个FLAG的WCS顶点；其余几何未独立验证':'缺少逐图纸独立几何真值');
+  const reference = references.get(file);
+  limitations.push(reference ? reference[1]+'；未验证整图' : file==='multi_insert_with_attribs.dxf'?'已验证25个FLAG的WCS顶点；其余几何未独立验证':'缺少逐图纸独立几何真值');
   const participating = tests.filter(t => t.scope==='all'||t.scope.includes(file)).map(t => t.id);
+  if(reference) participating.push('G2');
   if(file==='Minimal_DXF_AC1009.dxf') participating.push('CLI1');
   const upstream = upstreamByFile.get(file);
   return {
@@ -87,7 +96,7 @@ const cases = files.map(file => {
     reading:{status:'success',meaning:'字节读取及扫描不变量成立；不表示完整标准读取'},
     decoding:{status:total===0?'not-applicable':decoded===total?'all-observed-entities':'partial',
       observed:total,decoded,meaning:'is_decoded 字段输出计数，不是全字段语义认证'},
-    geometry:{status:file==='multi_insert_with_attribs.dxf'?'partially-verified':'not-independently-verified',verified_entities:file==='multi_insert_with_attribs.dxf'?25:0,
+    geometry:reference ? {status:'partially-verified',verified_entities:reference[0],reason:reference[1]} : {status:file==='multi_insert_with_attribs.dxf'?'partially-verified':'not-independently-verified',verified_entities:file==='multi_insert_with_attribs.dxf'?25:0,
       reason:file==='multi_insert_with_attribs.dxf'?'G1以源顶点(0,0)/(0,5)/(4,3)/(0,3)、5x5间距10和15度解析矩阵核对100个WCS顶点；未认证圆、文字、关联属性及整图':'仅执行离散/展开不变量及报告锚点，未建立本文件的独立坐标/误差基准'},
     participating_tests:participating,limitations,observed,
   };
@@ -101,14 +110,14 @@ const report = {
     local_import_commit:'6f5d18250170d52921e9cc35cee583c045355ab5',upstream_commit:null,
     note:'原下载版本未记录。逐文件固定链接指向导入前的内容匹配快照，匹配方式与双方哈希见 testdata/ezdxf/MANIFEST.json。'},
   parameters:{target:'wasm',flatten_invariant_tol:0.01,expansion_and_check_tol:0.05,min_gap:0.0},
-  tests:[...tests,{id:'CLI1',name:'空外部最小文件 strict 门禁',scope:['Minimal_DXF_AC1009.dxf'],
+  tests:[...tests,{id:'G2',name:'第三方坐标对照',scope:[...references.keys()],source:'examples/r12-validation/external/reference.mbt',meaning:'独立坐标、弧度和样条对照，详见逐文件限制列'},{id:'CLI1',name:'空外部最小文件 strict 门禁',scope:['Minimal_DXF_AC1009.dxf'],
     source:'cli/smoke.cjs',meaning:'实际退出 1，报告无可检查轮廓'}],
   source_sha256_lf:Object.fromEntries(sourceFiles.sort().map(f =>
     [f,hash(read(f).toString().replaceAll('\r\n','\n'))])),
   summary:{files:cases.length,read_success:cases.length,
     observed_entities:cases.reduce((n,c)=>n+c.decoding.observed,0),
     decoded_entities:cases.reduce((n,c)=>n+c.decoding.decoded,0),
-    independently_verified_geometry_files:0,partially_verified_geometry_files:1,analytically_verified_polyline_instances:25,
+    independently_verified_geometry_files:0,partially_verified_geometry_files:1+references.size,analytically_verified_polyline_instances:25,
     incomplete_reports:cases.filter(c=>c.observed.incomplete).length,
     conformance_tests:{total:14,passed:14},cli_empty_input_exit:1},
   cases,
@@ -118,7 +127,7 @@ const lines = [
   '# 第三方 DXF 图纸逐文件验证记录','',
   '本表保留现有 47 个 ezdxf 文件，分别记录读取、实体解码输出和独立几何验证。**没有“兼容通过”这一统一结论。**', '',
   `实测读取 ${cases.length}/${cases.length}；顶层实体输出 ${report.summary.observed_entities}，其中 ${report.summary.decoded_entities} 个 is_decoded=true；${report.summary.incomplete_reports} 份检查报告标为不完整。`,
-  '**整图独立几何真值验证：0/47。** 本轮另对 multi_insert_with_attribs.dxf 的25个FLAG轮廓、100个WCS顶点执行解析矩阵对照；这项部分验证不升级为整张文件认证。其他文件仍仅有离散、展开和检查不变量。','',
+  '**整图独立几何真值验证：0/47。** 5 份有部分几何对照，包括 25 个 FLAG 和[另外四份的指定实体](../examples/r12-validation/external/reference.mbt)。','',
   '## 来源与身份','',
   '来源：[mozman/ezdxf examples_dxf](https://github.com/mozman/ezdxf/tree/7c64bce52c9d60b9db2dad4d2793c1168c8d3f64/examples_dxf)，MIT。完整许可见[第三方声明](../THIRD_PARTY_NOTICES.md)。',
   '本仓库首次收录提交：[6f5d182](https://github.com/mik1e80/dxfkit/commit/6f5d18250170d52921e9cc35cee583c045355ab5)。原下载版本未记录。逐文件链接固定到导入前经核验的上游快照。',
@@ -132,7 +141,7 @@ const lines = [
   '| 图纸 | 来源 | 读取 | 实体字段解码 d/n | 几何真值验证 | 实际测试 | 未覆盖/限制 |',
   '| --- | --- | --- | --- | --- | --- | --- |',
 ];
-for(const c of cases) lines.push(`| [${c.file}](../testdata/ezdxf/${c.file}) | [ezdxf](${c.source.reference_url}) | 成功 | ${c.decoding.decoded}/${c.decoding.observed}${c.decoding.observed?'':'（不适用）'} | ${c.geometry.verified_entities?'25个轮廓部分验证':'未独立验证'} | ${c.participating_tests.join(', ')} | ${escape(c.limitations.join('；'))} |`);
+for(const c of cases) lines.push(`| [${c.file}](../testdata/ezdxf/${c.file}) | [ezdxf](${c.source.reference_url}) | 成功 | ${c.decoding.decoded}/${c.decoding.observed}${c.decoding.observed?'':'（不适用）'} | ${c.geometry.verified_entities?c.geometry.verified_entities+' 个对象部分验证':'未独立验证'} | ${c.participating_tests.join(', ')} | ${escape(c.limitations.join('；'))} |`);
 lines.push('', '## 实际参与的测试','',
   'R/E/G/C/A 项均由 [conformance/corpus_wbtest.mbt](../conformance/corpus_wbtest.mbt) 的真实测试执行；带“汇总”的测试不提供逐文件几何真值。', '',
   '| ID | 测试名称 | 实际断言范围 |','| --- | --- | --- |');

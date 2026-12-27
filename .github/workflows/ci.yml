@@ -37,6 +37,15 @@ jobs:
       - name: 手动完整验收（仅按需运行）
         if: github.event.inputs.validation == 'full'
         run: node scripts/verify-reproduction.cjs --fresh
+      - name: 复核固定依赖上游公告（手动发布验收）
+        if: github.event.inputs.validation == 'full'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for repo in core async x; do
+            echo "moonbitlang/$repo"
+            gh api --paginate "repos/moonbitlang/$repo/security-advisories" --jq '.[] | [.ghsa_id, .severity, .html_url] | @tsv' || echo "::warning::Upstream advisory check unavailable for $repo"
+          done
       - name: 在独立进程核对大图资源边界
         run: |
           moon build examples/performance --target native --release --frozen --deny-warn

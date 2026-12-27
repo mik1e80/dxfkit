@@ -11,6 +11,7 @@ try{
   if(fresh)execute('moon',['update']);
   execute('node',['scripts/verify-maintenance.cjs']);
   execute('moon',['check','--target','all','--deny-warn']);
+  execute('moon',['test','release034_wbtest.mbt','--target','wasm','--deny-warn']);
   execute('moon',['test','security_wbtest.mbt','security_test.mbt','stream_wbtest.mbt','encoding_boundary_test.mbt','quality_four_wbtest.mbt','--target','wasm','--deny-warn']);
   execute('moon',['test','security_wbtest.mbt','security_test.mbt','stream_wbtest.mbt','encoding_boundary_test.mbt','--target','js','--deny-warn']);
   execute('node',['cli/smoke.cjs']);

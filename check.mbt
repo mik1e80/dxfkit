@@ -169,12 +169,29 @@ pub fn Drawing::check_with_limits(
 }
 
 ///|
+/// Opt-in model-space review. Adds inter-layer gaps, parallel neck
+/// candidates and uncertain curved contacts to the standard checks.
+pub fn Drawing::check_extended(
+  self : Drawing,
+  opt : CheckOptions,
+  budget~ : GeometryBudget = GeometryBudget::default(),
+) -> Report {
+  if !positive_tolerance(opt.tol) ||
+    !finite_number(opt.min_gap) ||
+    opt.min_gap < 0.0 {
+    return self.check(opt)
+  }
+  self.check_expansion(opt, self.expand_model(opt.tol), budget~, extended=true)
+}
+
+///|
 fn Drawing::check_expansion(
   self : Drawing,
   opt : CheckOptions,
   exp : Expansion,
   budget~ : GeometryBudget = GeometryBudget::default(),
   curve_error? : Double,
+  extended~ : Bool = false,
 ) -> Report {
   let tol = opt.tol
   let findings : Array[Finding] = []
@@ -265,6 +282,9 @@ fn Drawing::check_expansion(
     check_crossings(segments, tol, findings, work)
     if !work.stopped {
       check_min_gap(segments, opt, findings, work)
+    }
+    if extended && !work.stopped {
+      check_extra_contacts(segments, opt, findings, work)
     }
   }
   if work.stopped {

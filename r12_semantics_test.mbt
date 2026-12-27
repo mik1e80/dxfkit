@@ -168,9 +168,11 @@ test "R12 DIMENSION links the picture block and validates definition points and 
     bad.r12_semantics().entries[0].entity
     is @dxfkit.Dimension({ block: @dxfkit.Missing, .. }),
   )
+  let issues = bad.audit_r12_fields().findings
   assert_true(
-    bad.audit_r12_fields().findings[0].issue is @dxfkit.MissingTableEntry,
+    issues.any(f => f.group == 3 && f.issue is @dxfkit.MissingTableEntry),
   )
+  assert_true(issues.any(f => f.group == 2 && f.issue is @dxfkit.MissingBlock))
   let ambiguous = r12_semantics_input(dim, blocks=picture + picture).r12_semantics()
   assert_true(
     ambiguous.entries[0].entity

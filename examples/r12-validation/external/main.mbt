@@ -18,6 +18,7 @@ struct ExternalArrayEvidence {
 
 ///|
 fn main raise {
+  reference_geometry()
   let file = "testdata/ezdxf/multi_insert_with_attribs.dxf"
   let drawing = @dxfkit.build_drawing(
     @dxfkit.scan_tags(@fs.read_file_to_bytes(file)),

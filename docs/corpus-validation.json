@@ -111,6 +111,18 @@
       "meaning": "扫描编码选择 UTF-8"
     },
     {
+      "id": "G2",
+      "name": "第三方坐标对照",
+      "scope": [
+        "valid_lineweights.dxf",
+        "text_alignments.dxf",
+        "hatches_1.dxf",
+        "hatches_2.dxf"
+      ],
+      "source": "examples/r12-validation/external/reference.mbt",
+      "meaning": "独立坐标、弧度和样条对照，详见逐文件限制列"
+    },
+    {
       "id": "CLI1",
       "name": "空外部最小文件 strict 门禁",
       "scope": [
@@ -122,7 +134,7 @@
   ],
   "source_sha256_lf": {
     "analyze.mbt": "e5e3f78dd31d7adecd9db26f30112fd87805a79c0b7d1ebf7826fa8be5adec8b",
-    "check.mbt": "bc6f8f536b60b1b583940540199816cdfa043e39d0ed0f86b95f509b4c45c2b6",
+    "check.mbt": "c3f6fa0e0580150a1f1a13830fb117d027e70e230324f20e3989772d7540b1f1",
     "check_budget.mbt": "23c03e037f355383dbcb7322d719bcadabceba5a1c27cb76606e18bac8bbb377",
     "cli/smoke.cjs": "b261af4944de1a13cf46f9266cfa55f74c6f3c293d0f141a55576a9a83521429",
     "codepage.mbt": "7d1e5ca595d779b23eba00c99d95cbb1766ff9505f393eb41b5dbde88db19c7d",
@@ -133,6 +145,7 @@
     "diagnostic_budget.mbt": "5ee708b1590704c28d5c8892ca51a06253ad6ad5337960b275c08b673cee8c26",
     "entity.mbt": "a8b14f8c1e2b64e3fca2f8706ef659968acc0f5a441b5e81c84d8e3f81212340",
     "expand.mbt": "6168101c27927e8a2741e56fcf2af8538632e89a120410c56edcad375e3488fc",
+    "extra_contacts.mbt": "913f7f5cbd4547988925c7e85d604177668e66baa2b46e4d02c6f09eccb82aea",
     "flatten.mbt": "27bfe7dcbf36af64a5644165c55c8fd07919fb046584a8ac001165a774c14ac9",
     "flatten_checked.mbt": "33c3d87f0dafaf2185bc9a45575349a16b28eec9134fd33c9db679fbcd18588d",
     "font_bytes.mbt": "43f95910e8be71adad815811ac301a4eee2f80adfdf63ecc5af47f9af01420e7",
@@ -144,12 +157,12 @@
     "gbk.mbt": "19861a2372f3d19b67c17d9e0b354aedf58c32f7d64070f3972ed3ec978bcc59",
     "gbk_table.mbt": "a7fa40e4938240eb464d68c8e19047ad990e09bd9f164d337467f5a31e311f09",
     "header.mbt": "553b7025c46f75fa4d1123c639acd6cb3e0de74504ab1944d37f652515a9cfc2",
-    "moon.mod": "08cf0614fd39f66df7b825735fb3e8122c638a7a4ea2e000428b9d7f81ef159a",
+    "moon.mod": "07062a8de621b872021295afc3459214240463965955762a74913a7270c3e5d6",
     "numeric_safety.mbt": "63364b64dcf9a23d273c071b23ce12832a062e2411e9ffe8ca3a2aa192fe278c",
     "ocs.mbt": "652148dca9f1c7f7a67bab3906e12defe0ec9cab324123c029439b009ab208ef",
     "preview.mbt": "39fe0e95cd9a9f21d954341af90f841711229ce9cf8d68f3441d9f1fe0a1ae22",
     "r12_array_attributes.mbt": "0cf852c778419c9f52c483bba0d49b8b11f15611755bcd830f6d1e74a3ac3291",
-    "r12_audit.mbt": "65cbcfcba9411923ff1ac00b1d9a59cd531c5f5cbfc780a18f48c02eb97ea0f7",
+    "r12_audit.mbt": "9293784067ab8368cd5cc5aec37ec51ae86951abb5daac84da594934cba126fa",
     "r12_dimension_arrow.mbt": "bb40285550033671e0b6736cbedb1fb5ab46cad7e822fe5bc2300a5a592813e0",
     "r12_dimension_avoid.mbt": "f749c5d4ad7e36774f5db9641524c957fe08b7e58e6db35efef53e8d6111a814",
     "r12_dimension_binding.mbt": "ffd9e1d19d928e084a186a25a9d5380d023df97db5a277387088d2a35e3bc41b",
@@ -187,7 +200,7 @@
     "observed_entities": 5524,
     "decoded_entities": 5404,
     "independently_verified_geometry_files": 0,
-    "partially_verified_geometry_files": 1,
+    "partially_verified_geometry_files": 5,
     "analytically_verified_polyline_instances": 25,
     "incomplete_reports": 46,
     "conformance_tests": {
@@ -2012,9 +2025,9 @@
         "meaning": "is_decoded 字段输出计数，不是全字段语义认证"
       },
       "geometry": {
-        "status": "not-independently-verified",
-        "verified_entities": 0,
-        "reason": "仅执行离散/展开不变量及报告锚点，未建立本文件的独立坐标/误差基准"
+        "status": "partially-verified",
+        "verified_entities": 2,
+        "reason": "224 四角及闭合，2A2 圆弧起止点、方向与半径"
       },
       "participating_tests": [
         "R1",
@@ -2025,11 +2038,12 @@
         "E2",
         "G0",
         "G1",
-        "C0"
+        "C0",
+        "G2"
       ],
       "limitations": [
         "仅字段/元数据 HATCH",
-        "缺少逐图纸独立几何真值"
+        "224 四角及闭合，2A2 圆弧起止点、方向与半径；未验证整图"
       ],
       "observed": {
         "file": "hatches_1.dxf",
@@ -2110,9 +2124,9 @@
         "meaning": "is_decoded 字段输出计数，不是全字段语义认证"
       },
       "geometry": {
-        "status": "not-independently-verified",
-        "verified_entities": 0,
-        "reason": "仅执行离散/展开不变量及报告锚点，未建立本文件的独立坐标/误差基准"
+        "status": "partially-verified",
+        "verified_entities": 1,
+        "reason": "21A 三次样条五个有序 de Boor 参考点"
       },
       "participating_tests": [
         "R1",
@@ -2123,11 +2137,12 @@
         "E2",
         "G0",
         "G1",
-        "C0"
+        "C0",
+        "G2"
       ],
       "limitations": [
         "仅字段/元数据 HATCH/MTEXT",
-        "缺少逐图纸独立几何真值"
+        "21A 三次样条五个有序 de Boor 参考点；未验证整图"
       ],
       "observed": {
         "file": "hatches_2.dxf",
@@ -3192,9 +3207,9 @@
         "meaning": "is_decoded 字段输出计数，不是全字段语义认证"
       },
       "geometry": {
-        "status": "not-independently-verified",
-        "verified_entities": 0,
-        "reason": "仅执行离散/展开不变量及报告锚点，未建立本文件的独立坐标/误差基准"
+        "status": "partially-verified",
+        "verified_entities": 1,
+        "reason": "CIRCLE 49 采样半径、平面与闭合"
       },
       "participating_tests": [
         "R1",
@@ -3205,11 +3220,12 @@
         "E2",
         "G0",
         "G1",
-        "C0"
+        "C0",
+        "G2"
       ],
       "limitations": [
         "仅字段/元数据 TEXT",
-        "缺少逐图纸独立几何真值"
+        "CIRCLE 49 采样半径、平面与闭合；未验证整图"
       ],
       "observed": {
         "file": "text_alignments.dxf",
@@ -4741,9 +4757,9 @@
         "meaning": "is_decoded 字段输出计数，不是全字段语义认证"
       },
       "geometry": {
-        "status": "not-independently-verified",
-        "verified_entities": 0,
-        "reason": "仅执行离散/展开不变量及报告锚点，未建立本文件的独立坐标/误差基准"
+        "status": "partially-verified",
+        "verified_entities": 1,
+        "reason": "LINE 2F 两端坐标"
       },
       "participating_tests": [
         "R1",
@@ -4754,11 +4770,12 @@
         "E2",
         "G0",
         "G1",
-        "C0"
+        "C0",
+        "G2"
       ],
       "limitations": [
         "仅字段/元数据 TEXT",
-        "缺少逐图纸独立几何真值"
+        "LINE 2F 两端坐标；未验证整图"
       ],
       "observed": {
         "file": "valid_lineweights.dxf",

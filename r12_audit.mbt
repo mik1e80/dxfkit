@@ -81,7 +81,9 @@ pub fn ReadDocument::audit_r12_fields(self : ReadDocument) -> R12FieldAudit {
   }
   let cap = 1000
   for index, r in self.records {
-    if r.section != "ENTITIES" && r.section != "BLOCKS" {
+    if r.section != "ENTITIES" &&
+      r.section != "BLOCKS" &&
+      !(r.section == "TABLES" && r.kind == "LAYER") {
       continue
     }
     let codes = match r.kind {
@@ -91,6 +93,13 @@ pub fn ReadDocument::audit_r12_fields(self : ReadDocument) -> R12FieldAudit {
       "ARC" => [10, 20, 40, 50, 51]
       "BLOCK" => [2]
       "INSERT" => [2, 10, 20]
+      "SOLID" | "TRACE" | "3DFACE" => [10, 20, 11, 21, 12, 22, 13, 23]
+      "TEXT" => [1, 10, 20, 40]
+      "ATTRIB" | "ATTDEF" => [1, 2, 10, 20, 40]
+      "SHAPE" => [2, 10, 20, 40]
+      "VIEWPORT" => [10, 20, 40, 41]
+      "DIMENSION" => [2, 10, 20, 11, 21]
+      "LAYER" => [2]
       _ => []
     }
     for code in codes {
@@ -102,14 +111,18 @@ pub fn ReadDocument::audit_r12_fields(self : ReadDocument) -> R12FieldAudit {
           continue
         }
         hits += 1
-        if code == 2 {
+        if code == 1 {
+          if !(tag.value is Str(_)) {
+            invalid = true
+          }
+        } else if code == 2 {
           if tag.value is Str(value) && value != "" {
             name = value
           } else {
             invalid = true
           }
         } else if tag.value is F64(value) && finite_number(value) {
-          if code == 40 && value <= 0.0 {
+          if (code == 40 || code == 41) && value <= 0.0 {
             invalid = true
           }
         } else {
@@ -122,7 +135,7 @@ pub fn ReadDocument::audit_r12_fields(self : ReadDocument) -> R12FieldAudit {
         Some(RepeatedField)
       } else if invalid {
         Some(InvalidField)
-      } else if code == 2 && r.kind == "INSERT" {
+      } else if code == 2 && (r.kind == "INSERT" || r.kind == "DIMENSION") {
         match blocks.get(name.to_upper()) {
           None => Some(MissingBlock)
           Some(count) => if count > 1 { Some(AmbiguousBlock) } else { None }
