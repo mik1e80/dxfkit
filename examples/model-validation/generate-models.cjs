@@ -38,7 +38,30 @@ add('10','coverage-boundaries',[...poly('A01',rect),...hatch,...circle('A03',150
 
 function reference(id,curves){
   let csv='curve,t,x,y\n';let paths=[];
-  for(const [name,formula,closed]of curves){let pts=[];for(let i=0;i<=2048;i++){const t=i/2048,[x,y]=formula(t);csv+=`${name},${t},${x},${y}\n`;pts.push([x,y]);}paths.push({name,closed,points:pts});}
+  // ARM and x64 libm can round sin/cos differently. Check every generated
+  // sample first, then use the verified reference for byte-stable SVG output.
+  const saved = write ? [] : fs.readFileSync(path.join(dir,'references',id+'.csv'),'utf8').trimEnd().split(/\r?\n/);
+  let row = 1;
+  for (const [name, formula, closed] of curves) {
+    const pts = [];
+    for (let i=0; i<=2048; i++, row++) {
+      const t = i/2048;
+      let [x,y] = formula(t);
+      if (!write) {
+        const cells = saved[row].split(',');
+        assert.equal(cells.length,4);
+        assert.equal(cells[0],String(name));
+        assert.equal(cells[1],String(t));
+        const sx = Number(cells[2]), sy = Number(cells[3]);
+        assert(Math.abs(sx-x)<=1e-12 && Math.abs(sy-y)<=1e-12, id+' sample '+row);
+        x = sx;
+        y = sy;
+      }
+      csv += name+','+t+','+x+','+y+'\n';
+      pts.push([x,y]);
+    }
+    paths.push({name,closed,points:pts});
+  }
   save(`references/${id}.csv`,csv);
   const points=paths.flatMap(x=>x.points),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x=Math.min(...xs)-2,y=Math.min(...ys)-2,w=Math.max(...xs)-x+2,h=Math.max(...ys)-y+2;
   save(`references/${id}.svg`,`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${-y-h} ${w} ${h}"><g transform="scale(1,-1)" fill="none" stroke="#087e83" stroke-width="0.15">${paths.map(p=>`<polyline points="${p.points.map(p=>p.join(',')).join(' ')}"/>`).join('')}</g></svg>\n`);
