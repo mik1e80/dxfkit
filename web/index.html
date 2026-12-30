@@ -45,6 +45,11 @@
         <div class="pane-head">
           <h2>二维轮廓辅助检查</h2>
           <label class="gap-field">
+            几何容差
+            <input type="number" id="geometry-tol" value="0.05" min="0" step="any" />
+            <span class="gap-hint">必须大于0（单位同图纸）</span>
+          </label>
+          <label class="gap-field">
             最小净距
             <input type="number" id="min-gap" value="0" min="0" step="any" />
             <span class="gap-hint">0 = 不查（单位同图纸）</span>

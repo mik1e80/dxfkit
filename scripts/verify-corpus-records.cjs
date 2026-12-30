@@ -18,7 +18,7 @@ const hash = data => createHash('sha256').update(data).digest('hex');
 const read = file => fs.readFileSync(path.join(root, file));
 const upstreamByFile = new Map(JSON.parse(read('testdata/ezdxf/MANIFEST.json')).files.map(entry => [entry.local_file, entry]));
 function moon(args, status = 0) {
-  const child = spawnSync('moon', args, {cwd:root,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
+  const child = spawnSync('moon', args, {cwd:root,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
   if (child.error) throw child.error;
   assert.equal(child.status,status,child.stdout+child.stderr);
   return child.stdout;
@@ -78,6 +78,7 @@ const cases = files.map(file => {
   if (unknown.length) limitations.push(`未解码 ${unknown.join('/')}`);
   if (metadata.length) limitations.push(`仅字段/元数据 ${metadata.join('/')}`);
   if (observed.findings.some(f => f.message.includes('未转换 OCS'))) limitations.push('存在未完成的坐标转换');
+  if (observed.findings.some(f => f.message.includes('候选交叉处于数值舍入范围'))) limitations.push('数值舍入范围内候选交叉需人工复核');
   if (observed.expansion_warnings.some(s => s.includes('检查平面'))) limitations.push('WCS已保留；部分几何不适用Z=0检查平面');
   if (observed.expansion_warnings.some(s => s.includes('关联 ATTRIB'))) limitations.push('关联属性完整布局/阵列复制未重建');
   if ([...observed.entity_warnings,...observed.expansion_warnings].some(s => s.includes('POLYLINE 标志'))) limitations.push('非普通二维 POLYLINE 未生成轮廓');

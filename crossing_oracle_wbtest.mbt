@@ -87,3 +87,60 @@ test "independent proper crossing near distinct endpoints is not a path join" {
   accuracy_expected(report, "自相交", Warn, "CUT")
   assert_false(report.passes_strict())
 }
+
+///|
+test "translated R12 axis-aligned crossing near representable precision is not lost" {
+  for origin in [0.0, 1.0e12, -1.0e12] {
+    for gap in [-0.001, 0.0, 0.001] {
+      let b = origin + 10.0 - gap
+      let square = (x : Double, y : Double) => {
+        let sb = StringBuilder()
+        sb.write_string("0\nPOLYLINE\n8\nCUT\n66\n1\n70\n1\n")
+        for
+          (vx, vy) in [
+            (x, y),
+            (x + 10.0, y),
+            (x + 10.0, y + 10.0),
+            (x, y + 10.0),
+          ] {
+          sb.write_string("0\nVERTEX\n8\nCUT\n10\n\{vx}\n20\n\{vy}\n30\n0\n")
+        }
+        sb.write_string("0\nSEQEND\n8\nCUT\n")
+        sb.to_string()
+      }
+      let a_body = square(origin, origin)
+      let b_body = square(b, b)
+      for body in [a_body + b_body, b_body + a_body] {
+        for tol in [0.00001, 0.05] {
+          let report = oracle_r12_report(body, tol)
+          if gap > 0.0 {
+            accuracy_expected(report, "轮廓交叉", Warn, "2 对")
+            assert_false(report.passes_strict())
+          } else {
+            accuracy_absent(report, "轮廓交叉")
+            assert_true(report.passes_strict(), msg=report.to_text())
+          }
+        }
+      }
+    }
+  }
+}
+
+///|
+test "oblique near-endpoint crossing inside numeric roundoff is uncertain" {
+  let o = 1.0e12
+  let a = Vec2::new(o, o)
+  let b = Vec2::new(o + 10.0, o + 10.0)
+  let c = Vec2::new(o + 9.999, o + 10.0)
+  let d = Vec2::new(o + 20.0, o - 1.0)
+  assert_eq(crossing_status(a, b, c, d), (false, true))
+  assert_eq(crossing_status(b, a, d, c), (false, true))
+  let lines = accuracy_line(a.x, a.y, b.x, b.y, "CUT") +
+    accuracy_line(c.x, c.y, d.x, d.y, "CUT")
+  for tol in [0.00001, 0.05] {
+    let report = oracle_r12_report(lines, tol)
+    accuracy_expected(report, "检查覆盖", Warn, "数值舍入范围")
+    assert_true(report.has_incomplete_checks())
+    assert_false(report.passes_strict())
+  }
+}

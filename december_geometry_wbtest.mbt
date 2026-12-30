@@ -143,6 +143,6 @@ test "near-endpoint internal crossing is distinct from endpoint contact" {
   let a = Vec2::new(0.0, 0.0)
   let b = Vec2::new(10.0, 0.0)
   let d = Vec2::new(5.0, 3.0)
-  assert_true(proper_cross(a, b, Vec2::new(5.0, -0.01), d))
-  assert_false(proper_cross(a, b, Vec2::new(5.0, 0.0), d))
+  assert_true(crossing_status(a, b, Vec2::new(5.0, -0.01), d).0)
+  assert_false(crossing_status(a, b, Vec2::new(5.0, 0.0), d).0)
 }

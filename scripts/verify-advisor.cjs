@@ -6,7 +6,7 @@ if(fresh)for(const folder of ['_build','.mooncakes'])assert(!fs.existsSync(path.
 const toolchain=environment(),revision=source();assert(!revision.dirty||allowDirty,'Use a clean commit, or explicitly --allow-dirty');
 process.env.DXFKIT_VALIDATION_PROFILE='targeted-r12';
 const steps=[];
-function execute(command,args){console.log('> '+command+' '+args.join(' '));const r=spawnSync(command,args,{cwd:root,stdio:'inherit',timeout:180000});if(r.error)throw r.error;steps.push({command:[command,...args],exit_code:r.status});assert.equal(r.status,0,'Targeted validation failed');}
+function execute(command,args){console.log('> '+command+' '+args.join(' '));const r=spawnSync(command,args,{cwd:root,stdio:'inherit',timeout:args[0]==='scripts/verify-corpus-records.cjs'?600000:180000});if(r.error)throw r.error;steps.push({command:[command,...args],exit_code:r.status});assert.equal(r.status,0,'Targeted validation failed');}
 try{
   if(fresh)execute('moon',['update']);
   execute('node',['scripts/verify-maintenance.cjs']);
