@@ -407,11 +407,23 @@ test "语料加工检查：锚点" {
     let ambiguous = r.findings.filter(f => {
       f.message.contains("候选交叉处于数值舍入范围")
     })
-    assert_eq(ambiguous.length(), if uncertainty_pairs > 0 { 1 } else { 0 })
+    let uncertainty_diagnostic = "\{path}: expected \{uncertainty_pairs} uncertain crossing pairs; actual report:\n\{r.to_text()}"
+    assert_eq(
+      ambiguous.length(),
+      if uncertainty_pairs > 0 {
+        1
+      } else {
+        0
+      },
+      msg=uncertainty_diagnostic,
+    )
     if uncertainty_pairs > 0 {
       assert_eq(ambiguous[0].check, "检查覆盖")
       assert_true(ambiguous[0].severity is @dxfkit.Warn)
-      assert_true(ambiguous[0].message.contains("有 \{uncertainty_pairs} 对"))
+      assert_true(
+        ambiguous[0].message.contains("有 \{uncertainty_pairs} 对"),
+        msg=uncertainty_diagnostic,
+      )
       assert_true(r.has_incomplete_checks())
     }
     if path.has_suffix("multi_insert_with_attribs.dxf") {

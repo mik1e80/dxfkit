@@ -41,7 +41,7 @@ const mutations = [
     before: 'if same_check_space(scope, space) {',
     after: 'if same_check_space(scope, space) || space is PaperSpace(_) {' },
   { id: 'skip-crossings-between-model-entities', file: 'check.mbt', tests: ['space_wbtest.mbt'],
-    before: 'cross_pairs += 1', after: 'cross_pairs += 0' },
+    before: '                cross_pairs += 1\n', after: '                cross_pairs += 0\n' },
   { id: 'mask-crossings-near-distinct-endpoints', file: 'check.mbt', tests: [crossingOracle],
     before: 'if crossed {',
     after: 'if crossed && s.a.distance(t.a) > tol && s.a.distance(t.b) > tol && s.b.distance(t.a) > tol && s.b.distance(t.b) > tol {' },
