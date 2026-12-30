@@ -8,6 +8,20 @@
 
 处理外部图纸前请查看[安全使用边界](SECURITY.md)与[11月7日整改记录](docs/security-20261107.md)。当前源码加入读取/几何预算、统一结构警告、分叉连接诊断和网页Worker；已发布0.1.1及历史Pages不含这些新增防护。[机器能力矩阵](docs/capabilities.json)分别描述记录、字段、几何与检查状态。
 
+## 60 秒上手（候选版）
+
+- 已发布使用：`moon add mik1e80/dxfkit@0.3.4`；这是历史注册表版本，不包含本次交叉整改。
+- 当前源码：0.3.5 未发布候选版，见[候选范围与验收门禁](docs/acceptance-0.3.5.md)。按[固定工具链](docs/reproducibility.md)从当前提交执行：
+
+```sh
+moon update
+moon run cli check examples/plate.dxf --min-gap 0.5 --strict
+moon run cli check examples/issues.dxf --strict
+moon run cli svg examples/plate.dxf > plate.svg
+```
+
+正常图纸预期退出 0；问题图纸预期退出 1。浏览器可试用[线上历史版本](https://mik1e80.github.io/dxfkit/)，或本地执行 `python3 -m http.server 8765 -d web` 后访问 localhost:8765（使用当前提交内的构建产物）。不上传图纸。仅 ASCII DXF，二维辅助检查，不提供写回、DWG 或完整 CAD/CAM。
+
 ## 能做什么
 
 当前内置 UTF-8、CP1252 和 ANSI_936 的 GBK 双字节解码。932、949、950 可由库调用者传入解码器，CLI 与网页默认仍会告警并降级。0.3.4 按需探测至 64 KiB，增加回退警告，修正 SHX 子形、BIGFONT 笔画和游离 SEQEND 计数。见[兼容性](docs/compatibility.md)和[字体实测](examples/r12-semantics/README.md#本地-shx-抽查)。

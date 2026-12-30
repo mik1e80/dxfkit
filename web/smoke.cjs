@@ -53,6 +53,8 @@ context.svg_error=()=>{throw new Error('page called legacy svg_error');};
 const input = name => fs.readFileSync(path.join(__dirname,'../examples',name)).toString('base64');
 const report = document.getElementById('report');
 const gap = document.getElementById('min-gap');
+const tolerance = document.getElementById('geometry-tol');
+tolerance.value='0.05';
 gap.value='0.5';
 await context.runCheck(input('plate.dxf'),'plate.dxf');
 assert.equal(analysisCalls,1, report.textContent);
@@ -61,6 +63,11 @@ assert.match(report.textContent,/毫米/);
 assert.match(report.textContent,/不构成可加工保证/);
 assert.match(document.getElementById('preview').innerHTML,/<svg/);
 const spaceResult = JSON.parse(context.analyze(input('space-validation/models/01-paper-masks-model-gap.dxf'), 0, 0.05));
+for (const tol of [0.05, 0.001]) {
+  const crossed = JSON.parse(context.analyze(input('regressions/near-corner-crossing-r12.dxf'), 0, tol));
+  assert.equal(crossed.strictPass, false);
+  assert.match(crossed.report, /轮廓交叉.*2 对来自不同实体/);
+}
 for (const angle of [0, 1, 45, 90]) {
   for (const spacing of [0.01, 0.30]) {
     const radians = angle * Math.PI / 180;
@@ -82,6 +89,13 @@ gap.value=''; await gap.events.get('change')();
 assert.match(report.textContent,/非负有限数字/);
 gap.value='0'; await gap.events.get('change')();
 assert.match(report.textContent,/致命 0 · 警告 0/);
+tolerance.value='0'; await tolerance.events.get('change')();
+assert.match(report.textContent,/几何容差必须是正的有限数字/);
+tolerance.value='0.00001'; await tolerance.events.get('change')();
+assert.equal(workers.at(-1).lastMessage.tol,0.00001);
+assert.match(report.textContent,/致命 0 · 警告 0/);
+tolerance.value='0.05'; await tolerance.events.get('change')();
+
 await context.runCheck(input('issues.dxf'),'issues.dxf');
 assert.match(report.textContent,/重复切割/);
 assert.match(report.textContent,/严重问题/);

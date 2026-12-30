@@ -134,13 +134,13 @@
   ],
   "source_sha256_lf": {
     "analyze.mbt": "e5e3f78dd31d7adecd9db26f30112fd87805a79c0b7d1ebf7826fa8be5adec8b",
-    "check.mbt": "c3f6fa0e0580150a1f1a13830fb117d027e70e230324f20e3989772d7540b1f1",
+    "check.mbt": "dd03f47134fd79ddc2e0e08ac56268b88df44e991f9a6b9e8750935b6d72cfd6",
     "check_budget.mbt": "23c03e037f355383dbcb7322d719bcadabceba5a1c27cb76606e18bac8bbb377",
-    "cli/smoke.cjs": "b261af4944de1a13cf46f9266cfa55f74c6f3c293d0f141a55576a9a83521429",
+    "cli/smoke.cjs": "4bb4d155d1092d1a96149f13d83ff432251502cee2c8650aeae34dbe59848de3",
     "codepage.mbt": "7d1e5ca595d779b23eba00c99d95cbb1766ff9505f393eb41b5dbde88db19c7d",
     "conformance/audit.mbt": "8c21e7b0a67979db0e23bb2b95c71e2d0992c8c368e56afff70c7037e52c655a",
     "conformance/corpus.mbt": "9d3acc0ceb4682094c4eae715f616ffe269c38dc55d96ab30e3f740e1c457912",
-    "conformance/corpus_wbtest.mbt": "30f0504e5d74950815e77c2f1482f901db3921fbf3f3bdb7e4051de4fae32896",
+    "conformance/corpus_wbtest.mbt": "9227de32e13cc4c649945a8f1a5bdb65b71ee06c9ea94a761a6aa15c2e26f7de",
     "conformance/main.mbt": "f2933f6ecdfa4ad0f7b16988d0a836cf1a920dc42b0b66f1feaa71dccf897295",
     "diagnostic_budget.mbt": "5ee708b1590704c28d5c8892ca51a06253ad6ad5337960b275c08b673cee8c26",
     "entity.mbt": "a8b14f8c1e2b64e3fca2f8706ef659968acc0f5a441b5e81c84d8e3f81212340",
@@ -157,7 +157,7 @@
     "gbk.mbt": "19861a2372f3d19b67c17d9e0b354aedf58c32f7d64070f3972ed3ec978bcc59",
     "gbk_table.mbt": "a7fa40e4938240eb464d68c8e19047ad990e09bd9f164d337467f5a31e311f09",
     "header.mbt": "553b7025c46f75fa4d1123c639acd6cb3e0de74504ab1944d37f652515a9cfc2",
-    "moon.mod": "07062a8de621b872021295afc3459214240463965955762a74913a7270c3e5d6",
+    "moon.mod": "38e4e93aadcd2b2d8af775a2612d5b5cf7855dc6a0e80bac9be55273e261f428",
     "numeric_safety.mbt": "63364b64dcf9a23d273c071b23ce12832a062e2411e9ffe8ca3a2aa192fe278c",
     "ocs.mbt": "652148dca9f1c7f7a67bab3906e12defe0ec9cab324123c029439b009ab208ef",
     "preview.mbt": "39fe0e95cd9a9f21d954341af90f841711229ce9cf8d68f3441d9f1fe0a1ae22",
@@ -2043,6 +2043,7 @@
       ],
       "limitations": [
         "仅字段/元数据 HATCH",
+        "数值舍入范围内候选交叉需人工复核",
         "224 四角及闭合，2A2 圆弧起止点、方向与半径；未验证整图"
       ],
       "observed": {
@@ -2097,6 +2098,11 @@
             "category": "检查覆盖",
             "severity": "警告",
             "message": "10 个 HATCH 实体的轮廓未参与检查；保留记录不表示已验证几何"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 2 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           }
         ],
         "incomplete": true,
@@ -2930,6 +2936,7 @@
       ],
       "limitations": [
         "仅字段/元数据 ATTDEF/ATTRIB",
+        "数值舍入范围内候选交叉需人工复核",
         "关联属性完整布局/阵列复制未重建",
         "已验证25个FLAG的WCS顶点；其余几何未独立验证"
       ],
@@ -3007,6 +3014,11 @@
             "category": "轮廓交叉",
             "severity": "警告",
             "message": "图层「FLAGS」有 25 对来自不同实体的线段发生内部交叉"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「FLAGS」有 15 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           }
         ],
         "incomplete": true,
@@ -3052,6 +3064,7 @@
       "limitations": [
         "未解码 VIEWPORT",
         "仅字段/元数据 ATTDEF/ATTRIB/MTEXT/TEXT",
+        "数值舍入范围内候选交叉需人工复核",
         "关联属性完整布局/阵列复制未重建",
         "缺少逐图纸独立几何真值"
       ],
@@ -3175,6 +3188,11 @@
             "category": "轮廓交叉",
             "severity": "警告",
             "message": "图层「0」有 15 对来自不同实体的线段发生内部交叉"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 4 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           },
           {
             "category": "重复切割",
@@ -3797,6 +3815,7 @@
       "limitations": [
         "未解码 VIEWPORT",
         "仅字段/元数据 ATTDEF/ATTRIB/MTEXT/TEXT",
+        "数值舍入范围内候选交叉需人工复核",
         "关联属性完整布局/阵列复制未重建",
         "缺少逐图纸独立几何真值"
       ],
@@ -3922,6 +3941,11 @@
             "message": "图层「0」有 60 对来自不同实体的线段发生内部交叉"
           },
           {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 6 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
+          },
+          {
             "category": "重复切割",
             "severity": "警告",
             "message": "图层「0」有 4 对线段重叠（共 80.26595106765194 长度，(2256.267150985223, 1493.034566831073) 附近），请确认是否存在重复路径"
@@ -3969,6 +3993,7 @@
       ],
       "limitations": [
         "仅字段/元数据 TEXT",
+        "数值舍入范围内候选交叉需人工复核",
         "缺少逐图纸独立几何真值"
       ],
       "observed": {
@@ -4033,6 +4058,11 @@
             "category": "轮廓交叉",
             "severity": "警告",
             "message": "图层「0」有 12 对来自不同实体的线段发生内部交叉"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 2 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           },
           {
             "category": "重复切割",
@@ -4417,6 +4447,7 @@
       "limitations": [
         "未解码 3DSOLID/MESH/MULTILEADER/POLYLINE/RAY/VIEWPORT/XLINE",
         "仅字段/元数据 ATTDEF/ATTRIB/DIMENSION/MTEXT",
+        "数值舍入范围内候选交叉需人工复核",
         "关联属性完整布局/阵列复制未重建",
         "非普通二维 POLYLINE 未生成轮廓",
         "缺少逐图纸独立几何真值"
@@ -4724,7 +4755,12 @@
           {
             "category": "轮廓交叉",
             "severity": "警告",
-            "message": "图层「0」有 5 对来自不同实体的线段发生内部交叉"
+            "message": "图层「0」有 7 对来自不同实体的线段发生内部交叉"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 1 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           },
           {
             "category": "重复切割",
@@ -5232,6 +5268,7 @@
       "limitations": [
         "未解码 WIPEOUT",
         "仅字段/元数据 MTEXT",
+        "数值舍入范围内候选交叉需人工复核",
         "缺少逐图纸独立几何真值"
       ],
       "observed": {
@@ -5341,6 +5378,11 @@
             "category": "轮廓交叉",
             "severity": "警告",
             "message": "图层「0」有 9 对来自不同实体的线段发生内部交叉"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 4 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           },
           {
             "category": "重复切割",
@@ -5489,6 +5531,7 @@
       "limitations": [
         "未解码 VIEWPORT",
         "仅字段/元数据 MTEXT",
+        "数值舍入范围内候选交叉需人工复核",
         "未加载外部参照/未验证裁剪",
         "缺少逐图纸独立几何真值"
       ],
@@ -5563,7 +5606,12 @@
           {
             "category": "轮廓交叉",
             "severity": "警告",
-            "message": "图层「0」有 44 对来自不同实体的线段发生内部交叉"
+            "message": "图层「0」有 45 对来自不同实体的线段发生内部交叉"
+          },
+          {
+            "category": "检查覆盖",
+            "severity": "警告",
+            "message": "图层「0」有 6 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核"
           },
           {
             "category": "重复切割",

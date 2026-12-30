@@ -6,7 +6,7 @@ if(fresh)for(const folder of ['_build','.mooncakes'])assert(!fs.existsSync(path.
 const toolchain=environment(),revision=source();assert(!revision.dirty||allowDirty,'Use a clean commit, or explicitly --allow-dirty');
 process.env.DXFKIT_VALIDATION_PROFILE='targeted-r12';
 const steps=[];
-function execute(command,args){console.log('> '+command+' '+args.join(' '));const r=spawnSync(command,args,{cwd:root,stdio:'inherit',timeout:180000});if(r.error)throw r.error;steps.push({command:[command,...args],exit_code:r.status});assert.equal(r.status,0,'Targeted validation failed');}
+function execute(command,args){console.log('> '+command+' '+args.join(' '));const r=spawnSync(command,args,{cwd:root,stdio:'inherit',timeout:args[0]==='scripts/verify-corpus-records.cjs'?600000:180000});if(r.error)throw r.error;steps.push({command:[command,...args],exit_code:r.status});assert.equal(r.status,0,'Targeted validation failed');}
 try{
   if(fresh)execute('moon',['update']);
   execute('node',['scripts/verify-maintenance.cjs']);
@@ -15,7 +15,7 @@ try{
   execute('moon',['test','security_wbtest.mbt','security_test.mbt','stream_wbtest.mbt','encoding_boundary_test.mbt','quality_four_wbtest.mbt','--target','wasm','--deny-warn']);
   execute('moon',['test','security_wbtest.mbt','security_test.mbt','stream_wbtest.mbt','encoding_boundary_test.mbt','--target','js','--deny-warn']);
   execute('node',['cli/smoke.cjs']);
-  execute('moon',['test','r12_world_wbtest.mbt','r12_semantics_test.mbt','r12_read_test.mbt','r12_structure_test.mbt','space_wbtest.mbt','december_geometry_wbtest.mbt','checker_array_contacts_wbtest.mbt','insert_ocs_wbtest.mbt','review_cases_wbtest.mbt','completeness_wbtest.mbt','delivery_regression_wbtest.mbt','expand_wbtest.mbt','advisor_boundary_wbtest.mbt','geometry_accuracy_wbtest.mbt','geometry_regression_wbtest.mbt','checker_accuracy_wbtest.mbt','preview_wbtest.mbt','--target','wasm','--deny-warn']);
+  execute('moon',['test','r12_world_wbtest.mbt','r12_semantics_test.mbt','r12_read_test.mbt','r12_structure_test.mbt','space_wbtest.mbt','december_geometry_wbtest.mbt','checker_array_contacts_wbtest.mbt','crossing_oracle_wbtest.mbt','insert_ocs_wbtest.mbt','review_cases_wbtest.mbt','completeness_wbtest.mbt','delivery_regression_wbtest.mbt','expand_wbtest.mbt','advisor_boundary_wbtest.mbt','geometry_accuracy_wbtest.mbt','geometry_regression_wbtest.mbt','checker_accuracy_wbtest.mbt','preview_wbtest.mbt','--target','wasm','--deny-warn']);
   execute('moon',['run','examples/r12-validation/external']);
   execute('moon',['run','examples/cad-r12/runner','--deny-warn']);
   execute('moon',['run','examples/r12-semantics/runner','--deny-warn']);

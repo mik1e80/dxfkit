@@ -120,6 +120,12 @@ function startAnalysis(payload, name) {
     showError("最小净距必须是非负有限数字；0 表示不检查净距。");
     return Promise.resolve(false);
   }
+  const rawTol = document.getElementById("geometry-tol").value;
+  const tol = Number(rawTol);
+  if (rawTol.trim() === "" || !Number.isFinite(tol) || tol <= 0) {
+    showError("几何容差必须是正的有限数字。");
+    return Promise.resolve(false);
+  }
   if (typeof Worker !== "function") {
     showError("当前浏览器无法启动后台检查，请使用支持 Web Worker 的浏览器。");
     return Promise.resolve(false);
@@ -132,6 +138,7 @@ function startAnalysis(payload, name) {
       if (error) showError(error);
       else if (!result || typeof result !== "object" || Array.isArray(result) ||
         !["report", "svg", "error", "unit"].every(k => typeof result[k] === "string") ||
+        typeof result.strictPass !== "boolean" ||
         (result.svg !== "" && !result.svg.startsWith("<svg"))) {
         showError("检查器返回了无效结果，请重试。");
       } else {
@@ -154,7 +161,7 @@ function startAnalysis(payload, name) {
       activeWorker.onerror = () => finish(null, "后台检查失败，请检查输入后重试。");
       activeWorker.onmessageerror = () => finish(null, "检查结果无法传回，请重试。");
       activeTimer = setTimeout(() => finish(null, "检查超过15秒，任务已终止；请拆分图纸后重试。"), ANALYSIS_TIMEOUT_MS);
-      const message = {id, ...payload, minGap, tol:0.05};
+      const message = {id, ...payload, minGap, tol};
       activeWorker.postMessage(message, payload.bytes ? [payload.bytes] : []);
     } catch (_) {
       finish(null, "无法启动后台检查，请重试。");
@@ -224,11 +231,13 @@ document.getElementById("sample-coverage").addEventListener("click", () => {
   return runCheck(textToBase64(COVERAGE_SAMPLE_TEXT), "未覆盖内容.dxf");
 });
 
-// 改了净距阈值就拿同一张图重跑
-document.getElementById("min-gap").addEventListener("change", () => {
-  if (currentFile) return readFile(currentFile);
-  if (currentBase64) return runCheck(currentBase64, currentName);
-});
+// 更改检查选项时，重跑同一张图并取消旧任务。
+for (const optionId of ["min-gap", "geometry-tol"]) {
+  document.getElementById(optionId).addEventListener("change", () => {
+    if (currentFile) return readFile(currentFile);
+    if (currentBase64) return runCheck(currentBase64, currentName);
+  });
+}
 
 // 整页都能拖
 const dropzone = document.getElementById("dropzone");

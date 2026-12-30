@@ -386,6 +386,34 @@ test "语料加工检查：锚点" {
     if r.findings.any(f => f.check == "轮廓交叉") != cross_source {
       fail("Unexpected crossing audit for \{path}")
     }
+    // Candidate 0.3.5 fail-closed uncertainty: independently replayed
+    // all 47 files. Verify the location/category/count, not only the total.
+    let mut uncertainty_pairs = 0
+    for
+      (name, pairs) in [
+        ("hatches_1.dxf", 2),
+        ("multi_insert_with_attribs.dxf", 15),
+        ("text.dxf", 4),
+        ("text_negative_extrusion.dxf", 6),
+        ("text_oblique_rotate.dxf", 2),
+        ("uncommon.dxf", 1),
+        ("wipeout_door.dxf", 4),
+        ("xclip.dxf", 6),
+      ] {
+      if path.has_suffix("/" + name) || path.has_suffix("\\" + name) {
+        uncertainty_pairs = pairs
+      }
+    }
+    let ambiguous = r.findings.filter(f => {
+      f.message.contains("候选交叉处于数值舍入范围")
+    })
+    assert_eq(ambiguous.length(), if uncertainty_pairs > 0 { 1 } else { 0 })
+    if uncertainty_pairs > 0 {
+      assert_eq(ambiguous[0].check, "检查覆盖")
+      assert_true(ambiguous[0].severity is @dxfkit.Warn)
+      assert_true(ambiguous[0].message.contains("有 \{uncertainty_pairs} 对"))
+      assert_true(r.has_incomplete_checks())
+    }
     if path.has_suffix("multi_insert_with_attribs.dxf") {
       assert_false(r.findings.any(f => f.check == "自相交"))
       assert_true(r.to_text().contains("25 处轮廓没闭合"))
@@ -421,7 +449,7 @@ test "语料加工检查：锚点" {
   }
   assert_eq(fatal, 1)
   // Crossings between distinct selected entities and exclusion of paper paths change this count.
-  assert_eq(warn, 168)
+  assert_eq(warn, 176)
   assert_eq(info, 1)
 }
 

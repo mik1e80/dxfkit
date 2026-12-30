@@ -13,7 +13,7 @@
 | CLI依赖 | `moonbitlang/x@0.5.5`、`moonbitlang/async@0.22.1` |
 | 核心库 | 仅MoonBit core |
 
-在 Linux 或 macOS 可运行 `curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- 1.0.0-rc1+3c0520448`。在 Windows 使用[官方安装脚本](https://www.moonbitlang.com/download)，执行前设置 `$env:MOONBIT_INSTALL_VERSION = "1.0.0-rc1+3c0520448"`。安装后以 `moon version --all` 核对版本。独立`.mbtx`开发脚本可使用较新脚本运行器，但内部项目验证明确调用固定SDK，不混用编译器与core。
+Linux/macOS/Windows 的 CI 会下载官方安装脚本至临时文件，先核对历史已审阅的脚本 SHA-256，再执行固定 RC1 版本安装。Unix：`46495f8cdc0050f79b6cb195d66478d101cb3601d68506568fbe377fcdf2a9fe`；Windows：`f5ba0e0e0a534be7d75e8f3fbf9c9a236dc1f96a90fcdb94a781eb4f0da760f8`。若脚本更新导致摘要不匹配，则拒绝执行；不得仅因地址官方或版本号相同而自动接受新摘要。安装后以 `moon version --all` 核对版本。脚本字节校验并不等于编译器归档字节校验，需另行核实官方版本化制品。独立 `.mbtx` 开发脚本可使用较新运行器，但内部验证不混用编译器与 core。
 
 首次干净检出并切换到所需SHA后运行：
 

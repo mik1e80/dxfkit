@@ -13,7 +13,7 @@ assert(!revision.dirty||allowDirty,'Start from a clean commit; development runs 
 const steps=[];
 function execute(command,args) {
   console.log(`> ${command} ${args.join(' ')}`);
-  const child=spawnSync(command,args,{cwd:root,stdio:'inherit',timeout:300000});
+  const child=spawnSync(command,args,{cwd:root,stdio:'inherit',timeout:args[0]==='scripts/verify-corpus-records.cjs'?600000:300000});
   if(child.error) throw child.error;
   steps.push({command:[command,...args],exit_code:child.status});
   assert.equal(child.status,0,'Reproduction step failed');

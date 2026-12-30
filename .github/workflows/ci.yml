@@ -29,7 +29,19 @@ jobs:
           node-version: '24.19.0'
       - name: 安装固定版本MoonBit
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc1+3c0520448'
+          installer="$(mktemp)"
+          trap 'rm -f "$installer"' EXIT
+          curl -fsSL --proto '=https' --proto-redir '=https' https://cli.moonbitlang.com/install/unix.sh -o "$installer"
+          if command -v sha256sum >/dev/null 2>&1; then
+            actual="$(sha256sum "$installer" | awk '{print $1}')"
+          else
+            actual="$(shasum -a 256 "$installer" | awk '{print $1}')"
+          fi
+          if [ "$actual" != "46495f8cdc0050f79b6cb195d66478d101cb3601d68506568fbe377fcdf2a9fe" ]; then
+            echo "::error::MoonBit Unix installer SHA-256 mismatch; installation stopped"
+            exit 1
+          fi
+          bash "$installer" '1.0.0-rc1+3c0520448'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: R12定向验证（含两个曾失败的语料回归，不是全量）
         if: github.event.inputs.validation != 'full'
