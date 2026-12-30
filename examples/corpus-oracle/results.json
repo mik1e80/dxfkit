@@ -1,0 +1,552 @@
+[
+  {
+    "file": "3dface.dxf",
+    "doubles": 1734,
+    "entities": 71,
+    "compared": {
+      "3DFACE": 44,
+      "LWPOLYLINE": 5,
+      "MTEXT": 16,
+      "TEXT": 6
+    },
+    "other": {}
+  },
+  {
+    "file": "Minimal_DXF_AC1006.dxf",
+    "doubles": 42,
+    "entities": 3,
+    "compared": {
+      "3DFACE": 2,
+      "LINE": 1
+    },
+    "other": {}
+  },
+  {
+    "file": "Minimal_DXF_AC1009.dxf",
+    "doubles": 0,
+    "entities": 0,
+    "compared": {},
+    "other": {}
+  },
+  {
+    "file": "Minimal_DXF_AC1021.dxf",
+    "doubles": 68,
+    "entities": 0,
+    "compared": {},
+    "other": {}
+  },
+  {
+    "file": "VP4.dxf",
+    "doubles": 1051,
+    "entities": 27,
+    "compared": {
+      "LINE": 16,
+      "LWPOLYLINE": 2,
+      "TEXT": 4
+    },
+    "other": {
+      "VIEWPORT": 5
+    }
+  },
+  {
+    "file": "acad_table_simple.dxf",
+    "doubles": 916,
+    "entities": 1,
+    "compared": {},
+    "other": {
+      "ACAD_TABLE": 1
+    }
+  },
+  {
+    "file": "acad_table_with_blk_ref.dxf",
+    "doubles": 1521,
+    "entities": 1,
+    "compared": {},
+    "other": {
+      "ACAD_TABLE": 1
+    }
+  },
+  {
+    "file": "caret_encoding.dxf",
+    "doubles": 582,
+    "entities": 61,
+    "compared": {
+      "MTEXT": 61
+    },
+    "other": {}
+  },
+  {
+    "file": "circle_radius_le_0.dxf",
+    "doubles": 346,
+    "entities": 2,
+    "compared": {
+      "CIRCLE": 2
+    },
+    "other": {}
+  },
+  {
+    "file": "clockwise_arcs_hatch.dxf",
+    "doubles": 525,
+    "entities": 1,
+    "compared": {},
+    "other": {
+      "HATCH": 1
+    }
+  },
+  {
+    "file": "colors.dxf",
+    "doubles": 1332,
+    "entities": 28,
+    "compared": {
+      "CIRCLE": 6,
+      "INSERT": 4,
+      "LWPOLYLINE": 4,
+      "MTEXT": 14
+    },
+    "other": {}
+  },
+  {
+    "file": "columns_R2007.dxf",
+    "doubles": 1737,
+    "entities": 69,
+    "compared": {
+      "LWPOLYLINE": 30,
+      "MTEXT": 39
+    },
+    "other": {}
+  },
+  {
+    "file": "columns_R2018.dxf",
+    "doubles": 1784,
+    "entities": 52,
+    "compared": {
+      "LWPOLYLINE": 30,
+      "MTEXT": 22
+    },
+    "other": {}
+  },
+  {
+    "file": "dimension_in_block.dxf",
+    "doubles": 907,
+    "entities": 4,
+    "compared": {
+      "INSERT": 2,
+      "LINE": 1
+    },
+    "other": {
+      "DIMENSION": 1
+    }
+  },
+  {
+    "file": "dimension_in_nested_blocks.dxf",
+    "doubles": 999,
+    "entities": 4,
+    "compared": {
+      "INSERT": 4
+    },
+    "other": {}
+  },
+  {
+    "file": "hatch_issues.dxf",
+    "doubles": 885,
+    "entities": 12,
+    "compared": {
+      "CIRCLE": 8
+    },
+    "other": {
+      "HATCH": 4
+    }
+  },
+  {
+    "file": "hatch_text_box_in_fill.dxf",
+    "doubles": 784,
+    "entities": 4,
+    "compared": {
+      "LWPOLYLINE": 2,
+      "MTEXT": 1
+    },
+    "other": {
+      "HATCH": 1
+    }
+  },
+  {
+    "file": "hatch_text_box_in_hole.dxf",
+    "doubles": 784,
+    "entities": 4,
+    "compared": {
+      "LWPOLYLINE": 2,
+      "MTEXT": 1
+    },
+    "other": {
+      "HATCH": 1
+    }
+  },
+  {
+    "file": "hatch_text_box_overlapping_fill_and_hole.dxf",
+    "doubles": 784,
+    "entities": 4,
+    "compared": {
+      "LWPOLYLINE": 2,
+      "MTEXT": 1
+    },
+    "other": {
+      "HATCH": 1
+    }
+  },
+  {
+    "file": "hatches_1.dxf",
+    "doubles": 1350,
+    "entities": 32,
+    "compared": {
+      "ARC": 6,
+      "LWPOLYLINE": 16
+    },
+    "other": {
+      "HATCH": 10
+    }
+  },
+  {
+    "file": "hatches_2.dxf",
+    "doubles": 5242,
+    "entities": 11,
+    "compared": {
+      "ARC": 1,
+      "ELLIPSE": 1,
+      "LWPOLYLINE": 4,
+      "MTEXT": 2
+    },
+    "other": {
+      "HATCH": 2,
+      "SPLINE": 1
+    }
+  },
+  {
+    "file": "images.dxf",
+    "doubles": 2373,
+    "entities": 233,
+    "compared": {
+      "CIRCLE": 28,
+      "INSERT": 5,
+      "LWPOLYLINE": 40,
+      "MTEXT": 8,
+      "TEXT": 93
+    },
+    "other": {
+      "IMAGE": 59
+    }
+  },
+  {
+    "file": "insert_bricscad_level_1.dxf",
+    "doubles": 1001,
+    "entities": 24,
+    "compared": {
+      "INSERT": 6,
+      "LWPOLYLINE": 6,
+      "TEXT": 12
+    },
+    "other": {}
+  },
+  {
+    "file": "mtext_columns_R2000.dxf",
+    "doubles": 380,
+    "entities": 9,
+    "compared": {
+      "MTEXT": 9
+    },
+    "other": {}
+  },
+  {
+    "file": "mtext_columns_R2007.dxf",
+    "doubles": 407,
+    "entities": 9,
+    "compared": {
+      "MTEXT": 9
+    },
+    "other": {}
+  },
+  {
+    "file": "mtext_columns_R2018.dxf",
+    "doubles": 395,
+    "entities": 3,
+    "compared": {
+      "MTEXT": 3
+    },
+    "other": {}
+  },
+  {
+    "file": "mtext_complex_inline_codes.dxf",
+    "doubles": 835,
+    "entities": 12,
+    "compared": {
+      "LINE": 4,
+      "MTEXT": 8
+    },
+    "other": {}
+  },
+  {
+    "file": "multi_insert_with_attribs.dxf",
+    "doubles": 402,
+    "entities": 5,
+    "compared": {
+      "ATTRIB": 3,
+      "INSERT": 1
+    },
+    "other": {
+      "SEQEND": 1
+    }
+  },
+  {
+    "file": "text.dxf",
+    "doubles": 3214,
+    "entities": 229,
+    "compared": {
+      "ATTDEF": 4,
+      "ATTRIB": 4,
+      "INSERT": 1,
+      "LINE": 47,
+      "LWPOLYLINE": 78,
+      "MTEXT": 30,
+      "TEXT": 62
+    },
+    "other": {
+      "SEQEND": 1,
+      "VIEWPORT": 2
+    }
+  },
+  {
+    "file": "text_alignments.dxf",
+    "doubles": 620,
+    "entities": 58,
+    "compared": {
+      "CIRCLE": 32,
+      "LINE": 10,
+      "TEXT": 16
+    },
+    "other": {}
+  },
+  {
+    "file": "text_fonts.dxf",
+    "doubles": 7726,
+    "entities": 1344,
+    "compared": {
+      "CIRCLE": 704,
+      "LINE": 256,
+      "TEXT": 384
+    },
+    "other": {}
+  },
+  {
+    "file": "text_in_viewports.dxf",
+    "doubles": 1072,
+    "entities": 25,
+    "compared": {
+      "ELLIPSE": 1,
+      "LWPOLYLINE": 3,
+      "TEXT": 14
+    },
+    "other": {
+      "VIEWPORT": 7
+    }
+  },
+  {
+    "file": "text_mirror_shx_font.dxf",
+    "doubles": 4166,
+    "entities": 672,
+    "compared": {
+      "CIRCLE": 352,
+      "LINE": 128,
+      "TEXT": 192
+    },
+    "other": {}
+  },
+  {
+    "file": "text_mirror_true_type_font.dxf",
+    "doubles": 4166,
+    "entities": 672,
+    "compared": {
+      "CIRCLE": 352,
+      "LINE": 128,
+      "TEXT": 192
+    },
+    "other": {}
+  },
+  {
+    "file": "text_negative_extrusion.dxf",
+    "doubles": 3528,
+    "entities": 229,
+    "compared": {
+      "ATTDEF": 4,
+      "ATTRIB": 4,
+      "INSERT": 1,
+      "LINE": 47,
+      "LWPOLYLINE": 78,
+      "MTEXT": 30,
+      "TEXT": 62
+    },
+    "other": {
+      "SEQEND": 1,
+      "VIEWPORT": 2
+    }
+  },
+  {
+    "file": "text_oblique_rotate.dxf",
+    "doubles": 2321,
+    "entities": 317,
+    "compared": {
+      "CIRCLE": 168,
+      "LINE": 56,
+      "TEXT": 93
+    },
+    "other": {}
+  },
+  {
+    "file": "text_stacked_shx_font.dxf",
+    "doubles": 2927,
+    "entities": 439,
+    "compared": {
+      "CIRCLE": 224,
+      "LINE": 84,
+      "TEXT": 131
+    },
+    "other": {}
+  },
+  {
+    "file": "text_stacked_true_type_font.dxf",
+    "doubles": 2927,
+    "entities": 439,
+    "compared": {
+      "CIRCLE": 224,
+      "LINE": 84,
+      "TEXT": 131
+    },
+    "other": {}
+  },
+  {
+    "file": "transform_hatch_pattern.dxf",
+    "doubles": 1367,
+    "entities": 24,
+    "compared": {
+      "INSERT": 2,
+      "LWPOLYLINE": 6,
+      "MTEXT": 3
+    },
+    "other": {
+      "HATCH": 13
+    }
+  },
+  {
+    "file": "uncommon.dxf",
+    "doubles": 3962,
+    "entities": 107,
+    "compared": {
+      "ARC": 1,
+      "ATTRIB": 1,
+      "CIRCLE": 1,
+      "INSERT": 1,
+      "LINE": 19,
+      "LWPOLYLINE": 6,
+      "MTEXT": 19,
+      "POINT": 6,
+      "SOLID": 1
+    },
+    "other": {
+      "3DSOLID": 1,
+      "ARC_DIMENSION": 1,
+      "DIMENSION": 13,
+      "LARGE_RADIAL_DIMENSION": 2,
+      "MESH": 1,
+      "MULTILEADER": 2,
+      "POLYLINE": 2,
+      "RAY": 3,
+      "SEQEND": 3,
+      "SPLINE": 1,
+      "VERTEX": 19,
+      "VIEWPORT": 2,
+      "XLINE": 2
+    }
+  },
+  {
+    "file": "valid_lineweights.dxf",
+    "doubles": 663,
+    "entities": 50,
+    "compared": {
+      "LINE": 25,
+      "TEXT": 25
+    },
+    "other": {}
+  },
+  {
+    "file": "viewport_frozen_layers.dxf",
+    "doubles": 858,
+    "entities": 11,
+    "compared": {
+      "TEXT": 7
+    },
+    "other": {
+      "VIEWPORT": 4
+    }
+  },
+  {
+    "file": "viewports.dxf",
+    "doubles": 1380,
+    "entities": 36,
+    "compared": {
+      "LINE": 7,
+      "MTEXT": 5,
+      "TEXT": 7
+    },
+    "other": {
+      "IMAGE": 5,
+      "VIEWPORT": 12
+    }
+  },
+  {
+    "file": "visibility.dxf",
+    "doubles": 891,
+    "entities": 6,
+    "compared": {
+      "INSERT": 2,
+      "MTEXT": 4
+    },
+    "other": {}
+  },
+  {
+    "file": "wipeout_door.dxf",
+    "doubles": 2196,
+    "entities": 149,
+    "compared": {
+      "ARC": 2,
+      "CIRCLE": 2,
+      "INSERT": 2,
+      "LINE": 136,
+      "LWPOLYLINE": 2,
+      "MTEXT": 4
+    },
+    "other": {
+      "WIPEOUT": 1
+    }
+  },
+  {
+    "file": "wipeout_random.dxf",
+    "doubles": 533,
+    "entities": 31,
+    "compared": {
+      "LINE": 30
+    },
+    "other": {
+      "WIPEOUT": 1
+    }
+  },
+  {
+    "file": "xclip.dxf",
+    "doubles": 1631,
+    "entities": 25,
+    "compared": {
+      "INSERT": 9,
+      "MTEXT": 9
+    },
+    "other": {
+      "VIEWPORT": 7
+    }
+  }
+]

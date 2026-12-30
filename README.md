@@ -4,6 +4,8 @@
 
 [接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [版本变更](CHANGELOG.md) · [许可与模型来源](docs/licensing.md)
 
+开发版增加[三系统完整复现](.github/workflows/full-platforms.yml)和[47 份外部图纸字段对照](examples/corpus-oracle/README.md)。线段方向在浮点符号不可靠时按已读入的二进制坐标精确复核。旋转接触仍保留局部容差，无法恢复读入前已丢失的精度。以下发布版不含这些改动。
+
 **[0.3.4](docs/acceptance-0.3.4.md)** 提供可选的跨图层净距、窄颈候选和曲线近接检查。默认检查保持同图层规则。
 
 处理外部图纸前请查看[安全使用边界](SECURITY.md)与[11月7日整改记录](docs/security-20261107.md)。当前源码加入读取/几何预算、统一结构警告、分叉连接诊断和网页Worker；已发布0.1.1及历史Pages不含这些新增防护。[机器能力矩阵](docs/capabilities.json)分别描述记录、字段、几何与检查状态。

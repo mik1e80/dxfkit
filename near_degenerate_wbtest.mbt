@@ -56,3 +56,25 @@ test "shallow crossings remain distinct from endpoint touches and near misses" {
     }
   }
 }
+
+///|
+test "strict crossing survives translation and cancellation" {
+  let base = 1099511627776.0
+  let a = Vec2::new(base, base)
+  let b = Vec2::new(base + 8.0, base + 8.0)
+  let c = Vec2::new(base + 4.0, base + 4.000244140625)
+  let d = Vec2::new(base + 4.0, base + 2.0)
+  assert_true(proper_cross(a, b, c, d, 0.00001))
+  assert_false(proper_cross(a, b, Vec2::new(c.x, c.x), d, 0.00001))
+  let n = 134217728.0
+  // n*n - (n-1)*(n+1) = 1, lost in a binary64 product.
+  assert_true(
+    proper_cross(
+      Vec2::zero(),
+      Vec2::new(n, n - 1.0),
+      Vec2::new(n - 1.0, n - 2.0),
+      Vec2::new(0.0, 1.0),
+      0.00001,
+    ),
+  )
+}

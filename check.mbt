@@ -774,36 +774,66 @@ fn proper_cross(
     a2.distance(b2) <= tol {
     return false
   }
-  // Use a floating-point roundoff bound for point-on-segment contact.
-  // The drawing tolerance is much wider and would hide near-end crossings.
-  let scale = a1.x
-    .abs()
-    .max(a1.y.abs())
-    .max(a2.x.abs())
-    .max(a2.y.abs())
-    .max(b1.x.abs())
-    .max(b1.y.abs())
-    .max(b2.x.abs())
-    .max(b2.y.abs())
-  let roundoff = scale * geometry_roundoff
-  if dist_to_segment(a1, b1, b2) <= roundoff ||
-    dist_to_segment(a2, b1, b2) <= roundoff ||
-    dist_to_segment(b1, a1, a2) <= roundoff ||
-    dist_to_segment(b2, a1, a2) <= roundoff {
+  // Rotation can move a true endpoint contact a few rounding steps.
+  // Bound this allowance by local lengths and a fraction of topology tolerance.
+  let allowance = (a1.distance(a2).max(b1.distance(b2)) * geometry_roundoff).min(
+    tol * 1.0e-8,
+  )
+  if allowance > 0.0 &&
+    (
+      dist_to_segment(a1, b1, b2) <= allowance ||
+      dist_to_segment(a2, b1, b2) <= allowance ||
+      dist_to_segment(b1, a1, a2) <= allowance ||
+      dist_to_segment(b2, a1, a2) <= allowance
+    ) {
     return false
   }
-  let d1 = orient(a1, a2, b1)
-  let d2 = orient(a1, a2, b2)
-  let d3 = orient(b1, b2, a1)
-  let d4 = orient(b1, b2, a2)
-  ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
-  ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
+  let d1 = strict_side(a1, a2, b1)
+  let d2 = strict_side(a1, a2, b2)
+  d1 * d2 < 0 && strict_side(b1, b2, a1) * strict_side(b1, b2, a2) < 0
+}
+
+///|
+/// Scale a finite binary64 by 2^1074, including subnormals.
+fn exact_coordinate(x : Double) -> @bigint.BigInt {
+  let bits = x.abs().reinterpret_as_int64()
+  let exp = (bits >> 52).to_int()
+  let fraction = bits & 0xfffffffffffffL
+  let m = if exp == 0 { fraction } else { fraction + 0x10000000000000L }
+  @bigint.BigInt::from_int64(if x < 0.0 { -m } else { m }).shl((exp - 1).max(0))
+}
+
+///|
+/// Filter well-separated signs before using an exact integer determinant.
+fn strict_side(a : Vec2, b : Vec2, c : Vec2) -> Int32 {
+  let u = b.sub(a)
+  let v = c.sub(a)
+  let l = u.x * v.y
+  let r = u.y * v.x
+  let det = l - r
+  if det.abs() > (l.abs() + r.abs()) * geometry_roundoff && det.abs() > 1.0e-290 {
+    return if det > 0.0 { 1 } else { -1 }
+  }
+  if (a.x == b.x && a.x == c.x) || (a.y == b.y && a.y == c.y) {
+    return 0
+  }
+  let x = exact_coordinate(a.x)
+  let y = exact_coordinate(a.y)
+  let left = (exact_coordinate(b.x) - x) * (exact_coordinate(c.y) - y)
+  let right = (exact_coordinate(b.y) - y) * (exact_coordinate(c.x) - x)
+  if left < right {
+    -1
+  } else if left > right {
+    1
+  } else {
+    0
+  }
 }
 
 ///|
 /// 叉积的符号判断点在直线的哪一侧。
 fn orient(a : Vec2, b : Vec2, c : Vec2) -> Double {
-  b.sub(a).cross(c.sub(a))
+  strict_side(a, b, c).to_double()
 }
 
 ///|

@@ -1,0 +1,52 @@
+name: Three OS full verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [verify/three-os-034]
+
+permissions:
+  contents: read
+
+jobs:
+  full:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      MOONBIT_INSTALL_VERSION: '1.0.0-rc1+3c0520448'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - if: runner.os != 'Windows'
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$MOONBIT_INSTALL_VERSION"
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - if: runner.os == 'Windows'
+        run: |
+          Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile "$env:RUNNER_TEMP/install.ps1"
+          & "$env:RUNNER_TEMP/install.ps1"
+          "$HOME\.moon\bin" >> $env:GITHUB_PATH
+      - name: Check compiler and prepare dependencies
+        shell: bash
+        run: |
+          moon version --all
+          moon version --all | grep -F "$MOONBIT_INSTALL_VERSION"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.19.0'
+      - run: node scripts/verify-reproduction.cjs --fresh
+      - run: moon run examples/cad-ocs/runner --deny-warn
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: full-${{ matrix.os }}-${{ github.sha }}
+          path: _build/reproduction.json
+      - if: runner.os == 'Linux'
+        run: |
+          python3 -m venv _build/independent
+          _build/independent/bin/python -m pip install ezdxf==1.4.4
+          _build/independent/bin/python examples/space-validation/oracle.py
+          _build/independent/bin/python examples/corpus-oracle/verify.py
