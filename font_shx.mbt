@@ -1,14 +1,14 @@
 ///|
 /// Decoder for AutoCAD-86 SHX stroke fonts.
-pub struct R12ShxFont {
-  priv notices : Array[String]
-  priv symbols : Map[Int32, FontBytes]
-  priv above : Double
-  priv below : Double
-  priv unicode : Bool
-  priv big_width : Double?
-  priv big_extended : Bool
-  priv vertical_mode : Bool
+struct R12ShxFont {
+  notices : Array[String]
+  symbols : Map[Int32, FontBytes]
+  above : Double
+  below : Double
+  unicode : Bool
+  big_width : Double?
+  big_extended : Bool
+  vertical_mode : Bool
 }
 
 ///|

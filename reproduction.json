@@ -1,13 +1,13 @@
 {
   "module": "mik1e80/dxfkit",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "published_version": "0.3.4",
   "legacy_consumer_version": "0.1.1",
-  "submission_ref": "v0.3.4",
+  "submission_ref": "v0.3.5",
   "historical_submission_ref": "submission-0.1.1-20261022-r2",
-  "moon_release": "1.0.0-rc1+3c0520448",
-  "moon_version": "0.1.20261126",
-  "moonc_version": "v1.0.0-rc1+3c0520448",
+  "moon_release": "1.0.0-rc3+59b6157b9",
+  "moon_version": "0.1.20261218",
+  "moonc_version": "v1.0.0-rc3+59b6157b9",
   "node_minimum_major": 22,
   "ci_node_version": "24.19.0",
   "dependencies": {"moonbitlang/async":"0.22.1", "moonbitlang/x":"0.5.5"}

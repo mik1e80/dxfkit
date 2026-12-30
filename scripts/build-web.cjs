@@ -13,13 +13,13 @@ function descendants(rel) {
   return fs.readdirSync(path.join(root,rel),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(e=>e.isDirectory()?descendants(rel+'/'+e.name):[rel+'/'+e.name]);
 }
 const assets=['web/index.html','web/style.css','web/app.js','web/worker.js','web/dist/web.js','docs/submission.md',
-  'web/licenses/whatwg-encoding.LICENSE',
+  'web/licenses/whatwg-encoding.LICENSE','web/licenses/moonbit-core.LICENSE','web/licenses/moonbit-core.NOTICE','LICENSE','THIRD_PARTY_NOTICES.md',
   'README.md','README.mbt.md','SECURITY.md','CONTRIBUTING.md','docs/security-20261107.md','docs/capabilities.json','docs/verification-guide.md','output/pdf/dxfkit-submission-one-page.pdf',
   ...descendants('examples/model-validation'),
   ...descendants('examples/r12-validation'),...descendants('examples/cad-r12'),
   ...descendants('examples/cad-ocs'),...descendants('examples/r12-semantics/legacy-cad'),
   'examples/r12-semantics/legacy-refit-input.dxf','docs/acceptance-0.2.1.md','docs/acceptance-0.3.0.md',
-  'docs/acceptance-0.3.1.md','docs/acceptance-0.3.2.md','docs/acceptance-0.3.3.md','docs/acceptance-0.3.4.md',...descendants('examples/performance'),
+  'docs/acceptance-0.3.1.md','docs/acceptance-0.3.2.md','docs/acceptance-0.3.3.md','docs/acceptance-0.3.4.md','docs/acceptance-0.3.5.md',...descendants('examples/performance'),
   'docs/advisor-20261113.md','testdata/ezdxf/MANIFEST.json','docs/r12-profile.md','docs/resubmission-20261027.md',
   ...descendants('examples/advisor-boundaries'),...descendants('examples/independent-fields'),
   'docs/advisor-review-20261022.md',

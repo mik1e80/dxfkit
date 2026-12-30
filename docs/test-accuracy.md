@@ -77,3 +77,27 @@ moon test --target wasm-gc --deny-warn
 本轮工具链为 moon 0.1.20260920、moonc v0.10.14。全目标检查通过；默认后端和 Windows Native 各 270/270，JS 和 Wasm-GC 各 253/253。不同后端适用包不同，数量不能当作覆盖率比较。Native 现有 async 依赖仍有一条 C4005 宏重定义警告，测试通过。
 
 新测试随常规 CI 在默认、JS、Native 后端执行，故障检出脚本在 CI 中单独使用 Wasm-GC。本轮未修改生产算法，未修改生产源码的新增预期全部通过。此前[完整性验收](check-completeness.md)和[独立工程调用](../examples/consumer/README.md)仍保留。
+
+## 2026-12-27 开发版近端点交叉专项
+
+新增 [R12 解析与报告对照](../crossing_oracle_wbtest.mbt)。预期由整数坐标的解析关系给出，不调用生产交叉、离散或距离函数作为真值。边长 10 的两个闭环，当第二环左下角为 (9.99,9.99) 时，交点恰为 (9.99,10) 和 (10,9.99)；即使 tol=0.05 大于近端点距离也应触发 `轮廓交叉` 警告并使严格检查失败。角点恰好接触及离开 0.01/0.10 的负例不应产生交叉；正例覆盖坐标平移、轮廓方向及实体顺序。另一例从人工坐标构造单轮廓的近端点内部自交。
+
+`tol` 仍用于端点闭合及既有其他比较，内部真交叉的端点接触排除只使用独立的浮点舍入界。该专项不意味着精确曲线求交或全部相切情况得到验证。
+
+同一 [AC1009 原件（自建、Apache-2.0）](../examples/regressions/near-corner-crossing-r12.dxf) 已加入 CLI 和 Web 回归入口；敏感性脚本增加反向变异，重新引入按 tol 豁免交叉的错误。用以下命令复核，实际运行结果应绑定待验收源码提交，不冒充已发布标签或当前线上站点的验证。
+
+```sh
+moon test crossing_oracle_wbtest.mbt checker_array_contacts_wbtest.mbt near_degenerate_wbtest.mbt december_geometry_wbtest.mbt --target wasm --deny-warn
+node scripts/verify-test-sensitivity.cjs
+node cli/smoke.cjs
+node scripts/build-web.cjs --allow-dirty
+node web/smoke.cjs
+```
+
+这三项解析对照均为自建测试，不会增加 47 份第三方语料的整图独立真值覆盖。现有语料的整图覆盖仍为 0/47；部分对象对照与语料读取/诊断回归继续分开记录。
+
+本次 WASM 语料重放 14 项全部通过。更新后的[实际语料机器记录](corpus-validation.json)中，uncommon.dxf 的内部交叉线段对数由 5 增为 7，xclip.dxf 由 44 增为 45；这些是生产离散器的报告观测，不是外部整图独立真值。汇总仍为 1 致命、168 警告、1 提示；不因修复扩大 R12 支持声明。
+
+## 2026-12-30 未发布候选专项
+
+轴平行垂直边使用严格区间比较，在正负 1e12 附近仍能辨识可表示的 0.0009765625 单位交叠；用同一 AC1009 闭环构造检查两处内部交叉、严格失败、真正共端点和错开反例，tol=0.00001 和 0.05 均覆盖。非轴平行方向符号符合内部交叉但落入数值接触包络的候选仅报告“检查覆盖”警告，不标作确认交叉。对同一 47 份语料的 Native 审计和新旧浏览器编译产物对照发现八份原本已严格失败的文件分别新增一条覆盖告警：hatches_1 (2 对)、multi_insert_with_attribs (15)、text (4)、text_negative_extrusion (6)、text_oblique_rotate (2)、uncommon (1)、wipeout_door (4)、xclip (6)。不修改这些原件，也不提升独立真值验证级别；见语料测试逐文件断言。

@@ -2,7 +2,7 @@ name: Three OS full verification
 on:
   workflow_dispatch:
   push:
-    branches: [verify/three-os-034]
+    branches: [verify/three-os-034, 'fix/acceptance-*']
 
 permissions:
   contents: read
@@ -16,19 +16,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
-      MOONBIT_INSTALL_VERSION: '1.0.0-rc1+3c0520448'
+      MOONBIT_INSTALL_VERSION: '1.0.0-rc3+59b6157b9'
     steps:
       - run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - if: runner.os != 'Windows'
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$MOONBIT_INSTALL_VERSION"
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - if: runner.os == 'Windows'
-        run: |
-          Invoke-WebRequest https://cli.moonbitlang.com/install/powershell.ps1 -OutFile "$env:RUNNER_TEMP/install.ps1"
-          & "$env:RUNNER_TEMP/install.ps1"
-          "$HOME\.moon\bin" >> $env:GITHUB_PATH
+      - uses: ./.github/actions/install-moonbit
       - name: Check compiler and prepare dependencies
         shell: bash
         run: |

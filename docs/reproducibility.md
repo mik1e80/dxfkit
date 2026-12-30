@@ -6,14 +6,14 @@
 
 | 项目 | 固定值 |
 | --- | --- |
-| MoonBit发行包 | `1.0.0-rc1+3c0520448` |
-| moon/moonrun | `0.1.20261126` |
-| moonc | `v1.0.0-rc1+3c0520448` |
+| MoonBit发行包 | `1.0.0-rc3+59b6157b9` |
+| moon/moonrun | `0.1.20261218` |
+| moonc | `v1.0.0-rc3+59b6157b9` |
 | Node | CI为`24.19.0`；脚本要求22及以上 |
 | CLI依赖 | `moonbitlang/x@0.5.5`、`moonbitlang/async@0.22.1` |
 | 核心库 | 仅MoonBit core |
 
-在 Linux 或 macOS 可运行 `curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- 1.0.0-rc1+3c0520448`。在 Windows 使用[官方安装脚本](https://www.moonbitlang.com/download)，执行前设置 `$env:MOONBIT_INSTALL_VERSION = "1.0.0-rc1+3c0520448"`。安装后以 `moon version --all` 核对版本。独立`.mbtx`开发脚本可使用较新脚本运行器，但内部项目验证明确调用固定SDK，不混用编译器与core。
+当前 0.3.5 候选使用经核验的 RC3 版本化 SDK 和 Core 归档，见[安装门禁](../.github/actions/install-moonbit/action.yml)。Linux x64、macOS arm64、Windows x64 分别下载固定版本归档，先检查两份 SHA-256，再解包及运行编译器；未知系统/架构及摘要不匹配均拒绝执行。不执行可变远程安装脚本。历史 0.3.4 等版本仍使用 RC1，不改写旧标签的证据。
 
 首次干净检出并切换到所需SHA后运行：
 

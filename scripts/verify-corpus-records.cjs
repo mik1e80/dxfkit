@@ -14,11 +14,12 @@ function differences(expected,actual,location='$',out=[]) {
 }
 const root = path.resolve(__dirname, '..');
 const write = process.argv.includes('--write');
+const target = process.argv.includes('--native') ? 'native' : 'wasm';
 const hash = data => createHash('sha256').update(data).digest('hex');
 const read = file => fs.readFileSync(path.join(root, file));
 const upstreamByFile = new Map(JSON.parse(read('testdata/ezdxf/MANIFEST.json')).files.map(entry => [entry.local_file, entry]));
 function moon(args, status = 0) {
-  const child = spawnSync('moon', args, {cwd:root,encoding:'utf8',timeout:120000,maxBuffer:16*1024*1024});
+  const child = spawnSync('moon', args, {cwd:root,encoding:'utf8',timeout:300000,maxBuffer:16*1024*1024});
   if (child.error) throw child.error;
   assert.equal(child.status,status,child.stdout+child.stderr);
   return child.stdout;
@@ -41,12 +42,12 @@ const tests = [
 ];
 const testSource = read('conformance/corpus_wbtest.mbt').toString();
 for (const test of tests) assert(testSource.includes(`test "${test.name}"`),`missing test evidence ${test.id}`);
-const testOutput = moon(['test','conformance','--target','wasm','--frozen','--deny-warn']);
+const testOutput = moon(['test','conformance','--target',target,'--frozen','--deny-warn']);
 assert.match(testOutput,/Total tests: 14, passed: 14, failed: 0/);
-const emptyOutput = moon(['run','cli','--target','wasm','--frozen','--deny-warn','--',
+const emptyOutput = moon(['run','cli','--target',target,'--frozen','--deny-warn','--',
   'check','testdata/ezdxf/Minimal_DXF_AC1009.dxf','--strict'],1);
 assert.match(emptyOutput,/没有可检查的二维轮廓/);
-const raw = moon(['run','conformance','--target','wasm','--frozen','--deny-warn','--','--audit']);
+const raw = moon(['run','conformance','--target',target,'--frozen','--deny-warn','--','--audit']);
 const observations = raw.trim().split(/\r?\n/).map(line => JSON.parse(line));
 const files = fs.readdirSync(path.join(root,'testdata/ezdxf')).filter(f => f.endsWith('.dxf')).sort();
 assert.equal(files.length,47,'this record describes the original 47-file corpus');
@@ -54,7 +55,7 @@ assert.equal(observations.length,files.length);
 const byName = new Map(observations.map(row => [row.file,row]));
 assert.equal(byName.size,files.length);
 const metadataKinds = ['3DFACE','HATCH','DIMENSION','TEXT','MTEXT','ATTRIB','ATTDEF'];
-moon(['run','examples/r12-validation/external','--target','wasm','--frozen','--deny-warn']);
+moon(['run','examples/r12-validation/external','--target',target,'--frozen','--deny-warn']);
 const references = new Map([
   ['valid_lineweights.dxf',[1,'LINE 2F 两端坐标']],
   ['text_alignments.dxf',[1,'CIRCLE 49 采样半径、平面与闭合']],
@@ -78,6 +79,7 @@ const cases = files.map(file => {
   if (unknown.length) limitations.push(`未解码 ${unknown.join('/')}`);
   if (metadata.length) limitations.push(`仅字段/元数据 ${metadata.join('/')}`);
   if (observed.findings.some(f => f.message.includes('未转换 OCS'))) limitations.push('存在未完成的坐标转换');
+  if (observed.findings.some(f => f.message.includes('候选交叉处于数值舍入范围'))) limitations.push('数值舍入范围内候选交叉需人工复核');
   if (observed.expansion_warnings.some(s => s.includes('检查平面'))) limitations.push('WCS已保留；部分几何不适用Z=0检查平面');
   if (observed.expansion_warnings.some(s => s.includes('关联 ATTRIB'))) limitations.push('关联属性完整布局/阵列复制未重建');
   if ([...observed.entity_warnings,...observed.expansion_warnings].some(s => s.includes('POLYLINE 标志'))) limitations.push('非普通二维 POLYLINE 未生成轮廓');

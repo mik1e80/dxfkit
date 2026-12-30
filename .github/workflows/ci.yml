@@ -2,7 +2,7 @@ name: 按需检查与部署
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fix/acceptance-*']
   pull_request:
   workflow_dispatch:
     inputs:
@@ -27,10 +27,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24.19.0'
-      - name: 安装固定版本MoonBit
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc1+3c0520448'
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/install-moonbit
       - name: R12定向验证（含两个曾失败的语料回归，不是全量）
         if: github.event.inputs.validation != 'full'
         run: node scripts/verify-advisor.cjs --fresh

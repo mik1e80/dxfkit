@@ -4,11 +4,25 @@
 
 [接口与迁移](README.mbt.md) · [R12 范围矩阵](docs/r12-profile.md) · [版本变更](CHANGELOG.md) · [许可与模型来源](docs/licensing.md)
 
-开发版增加[三系统完整复现](.github/workflows/full-platforms.yml)和[47 份外部图纸字段对照](examples/corpus-oracle/README.md)。线段方向在浮点符号不可靠时按已读入的二进制坐标精确复核。旋转接触仍保留局部容差，无法恢复读入前已丢失的精度。以下发布版不含这些改动。
+开发版增加[三系统完整复现](.github/workflows/full-platforms.yml)和[47 份外部图纸字段对照](examples/corpus-oracle/README.md)。线段方向在浮点符号不可靠时按已读入的二进制坐标精确复核。轴对齐使用严格端点范围；其他方向的数值接触候选标记不完整，不静默放行。无法恢复读入前已丢失的精度。以下发布版不含这些改动。
 
 **[0.3.4](docs/acceptance-0.3.4.md)** 提供可选的跨图层净距、窄颈候选和曲线近接检查。默认检查保持同图层规则。
 
 处理外部图纸前请查看[安全使用边界](SECURITY.md)与[11月7日整改记录](docs/security-20261107.md)。当前源码加入读取/几何预算、统一结构警告、分叉连接诊断和网页Worker；已发布0.1.1及历史Pages不含这些新增防护。[机器能力矩阵](docs/capabilities.json)分别描述记录、字段、几何与检查状态。
+
+## 60 秒上手（候选版）
+
+- 已发布使用：`moon add mik1e80/dxfkit@0.3.4`；这是历史注册表版本，不包含本次交叉整改。
+- 当前源码：0.3.5 未发布候选版，见[候选范围与验收门禁](docs/acceptance-0.3.5.md)。按[固定工具链](docs/reproducibility.md)从当前提交执行：
+
+```sh
+moon update
+moon run cli check examples/plate.dxf --min-gap 0.5 --strict
+moon run cli check examples/issues.dxf --strict
+moon run cli svg examples/plate.dxf > plate.svg
+```
+
+正常图纸预期退出 0；问题图纸预期退出 1。浏览器可试用[线上历史版本](https://mik1e80.github.io/dxfkit/)，或本地执行 `python3 -m http.server 8765 -d web` 后访问 localhost:8765（使用当前提交内的构建产物）。不上传图纸。仅 ASCII DXF，二维辅助检查，不提供写回、DWG 或完整 CAD/CAM。
 
 ## 能做什么
 
