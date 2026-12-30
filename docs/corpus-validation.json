@@ -134,7 +134,7 @@
   ],
   "source_sha256_lf": {
     "analyze.mbt": "e5e3f78dd31d7adecd9db26f30112fd87805a79c0b7d1ebf7826fa8be5adec8b",
-    "check.mbt": "c3f6fa0e0580150a1f1a13830fb117d027e70e230324f20e3989772d7540b1f1",
+    "check.mbt": "60192263e1a857e4f93fd44c1eac460036da10f96fa216986761919e241a9cfa",
     "check_budget.mbt": "23c03e037f355383dbcb7322d719bcadabceba5a1c27cb76606e18bac8bbb377",
     "cli/smoke.cjs": "b261af4944de1a13cf46f9266cfa55f74c6f3c293d0f141a55576a9a83521429",
     "codepage.mbt": "7d1e5ca595d779b23eba00c99d95cbb1766ff9505f393eb41b5dbde88db19c7d",
