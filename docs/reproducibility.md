@@ -13,7 +13,7 @@
 | CLI依赖 | `moonbitlang/x@0.5.5`、`moonbitlang/async@0.22.1` |
 | 核心库 | 仅MoonBit core |
 
-当前 0.3.6 候选使用经核验的 RC3 版本化 SDK 和 Core 归档，见[安装门禁](../.github/actions/install-moonbit/action.yml)。Linux x64、macOS arm64、Windows x64 分别下载固定版本归档，先检查两份 SHA-256，再解包及运行编译器；未知系统/架构及摘要不匹配均拒绝执行。不执行可变远程安装脚本。历史 0.3.4 等版本仍使用 RC1，不改写旧标签的证据。
+当前 0.3.6使用经核验的 RC3 版本化 SDK 和 Core 归档，见[安装门禁](../.github/actions/install-moonbit/action.yml)。Linux x64、macOS arm64、Windows x64 分别下载固定版本归档，先检查两份 SHA-256，再解包及运行编译器；未知系统/架构及摘要不匹配均拒绝执行。不执行可变远程安装脚本。历史 0.3.4 等版本仍使用 RC1，不改写旧标签的证据。
 
 首次干净检出并切换到所需SHA后运行：
 

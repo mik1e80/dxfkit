@@ -1,6 +1,6 @@
 # dxfkit：接口与实现边界
 
-**MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库**。本文对应未发布候选模块版本 0.3.6。安装、CLI 和版本对应关系见[README](README.md)，扩展检查见[候选验证](docs/acceptance-0.3.6.md)。
+**MoonBit ASCII DXF R12 记录读取与二维轮廓辅助检查库**。本文对应模块版本 0.3.6。安装、CLI 和版本对应关系见[README](README.md)，扩展检查见[发布验证](docs/acceptance-0.3.6.md)。
 
 ## 模型与纸空间
 
@@ -28,7 +28,7 @@
 - 编辑器保存 `R12DimensionBinding` 后，可用 `r12_refresh_bound_dimension()` 从最新文档按句柄更新定义点。支持顶层线段、圆、圆弧和点的指定特征，缺失和歧义会返回错误。`r12_render_dimension()` 可生成尺寸线、延伸线、箭头或短划及文字参数，`custom_arrows` 返回本地箭头图块的 WCS 图元。直线标注可传测量后的文字宽度以获得短跨距布局。重算支持线性尺寸的十进制容差、极限值和替代单位。`R12DimensionUpdate::layout_text()` 按调用方测量结果返回堆叠文本位置与尺寸。`r12_avoid_dimension_labels()` 在 WCS XY 内避开整图的已提供障碍，返回本轮可用的位置或保留原位置并注明原因。
 - `R12FittedMesh::compare_refit()` 对文件保存的 WCS 样点逐索引输出误差及超差计数。它需要同一文件的控制框和采样网格。
 
-当前0.3.6候选默认启用`ReadLimits::default()`；可用`scan_tags_with_limits`、`read_document_with_limits`或`TagStream::with_limits`指定读取预算。超限保留部分扫描结果及明确警告，不可当完整文件；流式调用者见`is_limited()`应停止喂入。
+当前0.3.6默认启用`ReadLimits::default()`；可用`scan_tags_with_limits`、`read_document_with_limits`或`TagStream::with_limits`指定读取预算。超限保留部分扫描结果及明确警告，不可当完整文件；流式调用者见`is_limited()`应停止喂入。
 
 结构诊断现由`build_drawing`统一附到`Drawing.warnings`，因此`check`、`check_with_limits`与`analyze`均会报告。`Drawing::check_with_budget(opt, GeometryBudget)`给拓扑/相交/净距设置共享候选访问预算；展开预算独立，`CheckOptions`旧字段保持兼容。`Record::try_double/try_int`以`Ok(None)`表示缺失、`Err`表示类型错误；`require_*`也拒绝缺失，宽松`get_*`/`as_*`仅供旧调用方兼容。`try_int`接收I16/I32，不静默截断浮点/64位值。
 
@@ -60,10 +60,10 @@ test "R12 document and WCS API" {
 
 ## 安装与兼容版本
 
-已发布的 0.3.5 修复大坐标下的斜线交叉漏检；0.3.6 候选进一步强化数值边界并迁移 RC3。保留 0.3.4 引入的 Drawing::check_extended，并保留之前版本的闭环净距修复。安装命令如下。
+已发布的 0.3.5 修复大坐标下的斜线交叉漏检；0.3.6进一步强化数值边界并迁移 RC3。保留 0.3.4 引入的 Drawing::check_extended，并保留之前版本的闭环净距修复。安装命令如下。
 
 ```sh
-moon add mik1e80/dxfkit@0.3.5
+moon add mik1e80/dxfkit@0.3.6
 ```
 
 包导入名为 `mik1e80/dxfkit`；独立使用不依赖网页或本库源码工作区。注册表消费验证命令为 `node scripts/verify-consumer.cjs --registry --r12`，同时断言版本、注册表来源与 R12 接口行为。
@@ -89,7 +89,7 @@ let svg = drawing.to_svg(0.05)
 
 支持不同时期 ASCII DXF 的组码和子类写法。47 个回归文件包含 AC1006、AC1009 到 AC1032 的示例，这不表示支持这些版本的全部实体与语义。
 
-数值异常保留文本并警告。整数使用整数解析，64 位值不经 Double 舍入。0.3.6候选内置 UTF-8、CP1252 和 ANSI_936 双字节解码。TagStream 从 1 KiB 开始按需扩大探测窗口，到 64 KiB 仍无法确定编码时发出警告。缺少声明且字符串中有非 ASCII 字节时也会提示 CP1252 回退。`decide_encoding` 只返回编码，不返回诊断。
+数值异常保留文本并警告。整数使用整数解析，64 位值不经 Double 舍入。0.3.6内置 UTF-8、CP1252 和 ANSI_936 双字节解码。TagStream 从 1 KiB 开始按需扩大探测窗口，到 64 KiB 仍无法确定编码时发出警告。缺少声明且字符串中有非 ASCII 字节时也会提示 CP1252 回退。`decide_encoding` 只返回编码，不返回诊断。
 
 ## 几何与离散
 
@@ -130,7 +130,7 @@ ELLIPSE 的 11/21/31 是相对圆心长轴向量。普通 POLYLINE 不接受拟�
 | 检查覆盖 | 未重建语义、无可检查轮廓、不适用的 WCS 平面、预算截断、解析与离散诊断 |
 | 文字与图层 | 未转换的文字、图层引用和关闭 / 冻结状态提示 |
 
-当前开发版将端点闭合容差与真交叉区分：两个不同端点即使在 tol 内，只要折线段内部发生可分辨交叉仍报告警告；轴平行垂直线段以严格区间比较处理可表示的内部交叉；非轴平行的候选交叉若落入数值舍入范围则报告检查覆盖不完整，不冒充真实交叉或接触。曲线仍是离散近似，不承诺精确曲线交点与所有相切情况。
+0.3.6 将端点闭合容差与真交叉区分：两个不同端点即使在 tol 内，只要折线段内部发生可分辨交叉仍报告警告；轴平行垂直线段以严格区间比较处理可表示的内部交叉；非轴平行的候选交叉若落入数值舍入范围则报告检查覆盖不完整，不冒充真实交叉或接触。曲线仍是离散近似，不承诺精确曲线交点与所有相切情况。
 
 净距不是材料最窄厚度。它不覆盖单实体窄颈、跨图层关系，也不能代替刀具半径补偿或热 / 力学分析。曲线先离散后比较，阈值附近的结论需考虑两侧离散误差。
 

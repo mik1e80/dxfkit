@@ -1,9 +1,9 @@
 {
   "module": "mik1e80/dxfkit",
   "version": "0.3.6",
-  "published_version": "0.3.5",
+  "published_version": "0.3.6",
   "legacy_consumer_version": "0.1.1",
-  "submission_ref": "v0.3.6",
+  "submission_ref": "f25aa58c186320a4eefd188e6d1b26c7a7d3bff7",
   "historical_submission_ref": "submission-0.1.1-20261022-r2",
   "moon_release": "1.0.0-rc3+59b6157b9",
   "moon_version": "0.1.20261218",
