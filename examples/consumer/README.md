@@ -19,7 +19,7 @@ moon run . --target wasm --deny-warn -- fixtures/normal.dxf --strict
 
 ## 通过 Mooncakes 使用
 
-仓库根目录执行下列命令会创建独立工程，从 Mooncakes 安装 `mik1e80/dxfkit@0.3.4`，核对依赖来源并运行九项用例。版本由 reproduction.json 的 published_version 指定。用例覆盖 AC1009 原始记录、非默认 OCS、阵列列号、WCS 端点及 BricsCAD 原件的 56 个拟合样点。去掉 `--registry` 可验证本地源码。
+仓库根目录执行下列命令会创建独立工程，从 Mooncakes 安装 `mik1e80/dxfkit@0.3.5`，核对依赖来源并运行九项用例。版本由 reproduction.json 的 published_version 指定。用例覆盖 AC1009 原始记录、非默认 OCS、阵列列号、WCS 端点及 BricsCAD 原件的 56 个拟合样点。去掉 `--registry` 可验证本地源码。
 
 ```sh
 moon update
@@ -29,7 +29,7 @@ node scripts/verify-consumer.cjs --registry --r12 --target native
 
 验证需要访问 Mooncakes。省略 `--r12` 可重跑 `0.1.1` 的八项历史兼容用例。
 
-九项结果中的库测试包含四个断言场景。除 R12 阵列与 BricsCAD 网格外，[测试源码](r12-check/r12_consumer_test.mbt)还会逐度旋转两个圆，并检查 AC1027 双布局图的 ENTITIES 计数和各布局输出。请使用 main 分支的验证脚本复核已发布的 0.3.4 包。
+九项结果中的库测试包含四个断言场景。除 R12 阵列与 BricsCAD 网格外，[测试源码](r12-check/r12_consumer_test.mbt)还会逐度旋转两个圆，并检查 AC1027 双布局图的 ENTITIES 计数和各布局输出。请使用 main 分支的验证脚本复核已发布的 0.3.5 包。
 
 正常样例的关键输出：
 

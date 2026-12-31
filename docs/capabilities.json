@@ -1,6 +1,6 @@
 {
   "schema":"dxfkit-capabilities-v1",
-  "version":"0.3.4",
+  "version":"0.3.5",
   "extended_review":"Drawing::check_extended only: cross-layer gap, opposite parallel straight neck candidates and uncertain inter-entity curve proximity",
   "baseline":"AC1009 record profile; not complete R12 semantic certification",
   "read_boundary":"within ReadLimits; source caller-owned; exhaustion incomplete",
