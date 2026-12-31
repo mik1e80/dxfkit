@@ -620,6 +620,7 @@ fn check_crossings(
     }
     let self_crossed : Map[Int32, Bool] = Map([])
     let mut cross_pairs = 0
+    let mut uncertain_cross_pairs = 0
     let mut dup_pairs = 0
     let mut dup_len = 0.0
     let mut dup_at = Vec2::zero()
@@ -635,12 +636,16 @@ fn check_crossings(
         let t = segs[j]
         // y 方向粗筛
         if !(t.min_y > s.max_y + tol || s.min_y > t.max_y + tol) {
-          if !(s.owner == t.owner && adjacent_segs(s, t)) &&
-            proper_cross(s.a, s.b, t.a, t.b, tol) {
-            if s.owner == t.owner {
-              self_crossed[s.owner] = true
-            } else {
-              cross_pairs += 1
+          if !(s.owner == t.owner && adjacent_segs(s, t)) {
+            let (crossed, uncertain) = crossing_status(s.a, s.b, t.a, t.b)
+            if crossed {
+              if s.owner == t.owner {
+                self_crossed[s.owner] = true
+              } else {
+                cross_pairs += 1
+              }
+            } else if uncertain {
+              uncertain_cross_pairs += 1
             }
           }
           let over = overlap_length(s.a, s.b, t.a, t.b, tol)
@@ -669,6 +674,13 @@ fn check_crossings(
         check: "轮廓交叉",
         severity: Warn,
         message: "图层「\{layer}」有 \{cross_pairs} 对来自不同实体的线段发生内部交叉",
+      })
+    }
+    if uncertain_cross_pairs > 0 {
+      findings.push({
+        check: "检查覆盖",
+        severity: Warn,
+        message: "图层「\{layer}」有 \{uncertain_cross_pairs} 对候选交叉处于数值舍入范围；不能确定端点接触或内部交叉，请移近原点后复核",
       })
     }
     if dup_pairs > 0 {
@@ -758,39 +770,61 @@ fn adjacent_segs(s : CutSeg, t : CutSeg) -> Bool {
 ///|
 /// 两段**真正穿过**（交点严格在两段的内部）才算交叉。
 /// 端点相接、共线重叠都不算——前者可能是合法的连接，
-/// 后者归「重复切割」。
-fn proper_cross(
-  a1 : Vec2,
-  a2 : Vec2,
-  b1 : Vec2,
-  b2 : Vec2,
-  tol : Double,
-) -> Bool {
-  // Shared endpoints use the topology tolerance. A nearby endpoint in the
-  // interior of another segment can still be part of a genuine crossing.
-  if a1.distance(b1) <= tol ||
-    a1.distance(b2) <= tol ||
-    a2.distance(b1) <= tol ||
-    a2.distance(b2) <= tol {
-    return false
+/// 后者归「重复切割」。返回 (确认交叉, 数值不确定)，不确定时由调用者汇总为覆盖警告。
+fn crossing_status(a1 : Vec2, a2 : Vec2, b1 : Vec2, b2 : Vec2) -> (Bool, Bool) {
+  // Orthogonal axis-aligned segments can use strict comparisons only:
+  // neither subtracting world coordinates nor a scale-sized contact envelope
+  // is required. This is exact for the represented XY endpoint coordinates.
+  if a1.y == a2.y && b1.x == b2.x {
+    return (
+      a1.x.min(a2.x) < b1.x &&
+      b1.x < a1.x.max(a2.x) &&
+      b1.y.min(b2.y) < a1.y &&
+      a1.y < b1.y.max(b2.y),
+      false,
+    )
   }
-  // Rotation can move a true endpoint contact a few rounding steps.
-  // Bound this allowance by local lengths and a fraction of topology tolerance.
-  let allowance = (a1.distance(a2).max(b1.distance(b2)) * geometry_roundoff).min(
-    tol * 1.0e-8,
-  )
-  if allowance > 0.0 &&
-    (
-      dist_to_segment(a1, b1, b2) <= allowance ||
-      dist_to_segment(a2, b1, b2) <= allowance ||
-      dist_to_segment(b1, a1, a2) <= allowance ||
-      dist_to_segment(b2, a1, a2) <= allowance
-    ) {
-    return false
+  if a1.x == a2.x && b1.y == b2.y {
+    return (
+      b1.x.min(b2.x) < a1.x &&
+      a1.x < b1.x.max(b2.x) &&
+      a1.y.min(a2.y) < b1.y &&
+      b1.y < a1.y.max(a2.y),
+      false,
+    )
   }
-  let d1 = strict_side(a1, a2, b1)
-  let d2 = strict_side(a1, a2, b2)
-  d1 * d2 < 0 && strict_side(b1, b2, a1) * strict_side(b1, b2, a2) < 0
+  // Endpoint closure may use the drawing tolerance, but a strict geometric
+  // crossing cannot be excused just because two otherwise distinct endpoints
+  // are within that tolerance. Ambiguous numerical contact is reported as
+  // incomplete, not silently accepted.
+  let d1 = orient(a1, a2, b1)
+  let d2 = orient(a1, a2, b2)
+  let d3 = orient(b1, b2, a1)
+  let d4 = orient(b1, b2, a2)
+  if !(((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
+    ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))) {
+    return (false, false)
+  }
+  // A transformed endpoint can round to either side of its incident segment.
+  // Retain the numerical contact envelope to avoid reporting such joins as
+  // proper crossings. It is independent of the user's drawing tolerance.
+  let scale = a1.x
+    .abs()
+    .max(a1.y.abs())
+    .max(a2.x.abs())
+    .max(a2.y.abs())
+    .max(b1.x.abs())
+    .max(b1.y.abs())
+    .max(b2.x.abs())
+    .max(b2.y.abs())
+  let roundoff = scale * geometry_roundoff
+  if dist_to_segment(a1, b1, b2) <= roundoff ||
+    dist_to_segment(a2, b1, b2) <= roundoff ||
+    dist_to_segment(b1, a1, a2) <= roundoff ||
+    dist_to_segment(b2, a1, a2) <= roundoff {
+    return (false, true)
+  }
+  (true, false)
 }
 
 ///|

@@ -12,6 +12,20 @@
 ///|
 fn main {
   let args = @env.args()
+  if args.length() == 2 && args[1] == "--xclip-oracle" {
+    let scan = scan_corpus_file(CORPUS_DIR + "/xclip.dxf") catch {
+      e => abort("xclip oracle input failure: \{e}")
+    }
+    let drawing = @dxfkit.build_drawing(scan)
+    let (definite, uncertain, self_crossed, count) = xclip_oracle(drawing)
+    println(
+      "xclip represented segment oracle: segments=\{count}, definite=\{definite}, uncertain=\{uncertain.length()}, self=\{self_crossed}",
+    )
+    for pair in uncertain {
+      println(pair)
+    }
+    return
+  }
   let mut info_mode = false
   let mut svg_mode = false
   let mut audit_mode = false

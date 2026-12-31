@@ -13,7 +13,7 @@
 
 项目Apache-2.0不将第三方语料或代码重新授权。来源按实际用途区分：第1节为测试语料，第2节为格式/公式与实现移植参考，第3节为构建/运行依赖；浏览器携带的core代码另带上游LICENSE和NOTICE。`tag.mbt`类型区间与`flatten.mbt`的bulge移植保留ezdxf来源及MIT全文，不笼统宣称全部算法独立原创。新增材料应固定上游提交、路径、blob、日期与本地哈希；历史 47 份文件已核对导入前的上游匹配快照，原下载版本未记录。
 
-维护门禁将浏览器分发的core LICENSE/NOTICE与固定编译器SDK实际文件按LF规范化后比较，变更工具链须重新核对。x/async的固定版本及来源由`reproduction.json`与依赖图核对；这不是全面供应链/CVE安全审计。贡献与授权规则见[CONTRIBUTING](CONTRIBUTING.md)。
+维护门禁将浏览器分发的core LICENSE/NOTICE与固定编译器SDK实际文件按LF规范化后比较，变更工具链须重新核对。0.3.5 RC3 候选以固定版本化 SDK/Core 归档摘要为门禁；附带 Core LICENSE 与 NOTICE 按实际 RC3 文件重新核对，历史版本声明不替换。x/async的固定版本及来源由`reproduction.json`与依赖图核对；这不是全面供应链/CVE安全审计。贡献与授权规则见[CONTRIBUTING](CONTRIBUTING.md)。
 
 ---
 
@@ -114,3 +114,7 @@ ANSI_936 解码器使用 [WHATWG 固定提交的双字节映射索引](https://g
 ## 浏览器分发补充
 
 网页包含 MoonBit core 编译代码；完整上游许可及附带声明保存在 web/licenses/moonbit-core.LICENSE 和 web/licenses/moonbit-core.NOTICE，构建时随站点复制，保留其中第三方来源及免责声明。网页界面和示例模型由本项目编写。
+
+## 一页历史 PDF 的字体
+
+`output/pdf/dxfkit-submission-one-page.pdf` 的 0.2.1 历史说明仅重排字体，保留原发布源码和 CI 身份。当前 PDF 内嵌开源 Noto Sans CJK SC Regular/Bold 字体子集，原字体来源 [Noto CJK](https://github.com/notofonts/noto-cjk)，版权 © 2014–2021 Adobe（Debian 上游包另列 Google Corporation），SIL Open Font License 1.1；[全文与声明](output/pdf/NotoSansCJK-OFL.txt)随 PDF 分发。源 TTC 的 SHA-256 分别为 `b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a`、`faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb`，与字体内 OFL 元数据核对；只内嵌所需子集、不分发完整 TTC。可运行 `python scripts/build-submission-pdf.py --font-dir <已核验的Noto字体目录>`（PyMuPDF/fonttools），哈希不符拒绝重建。历史标签保持原状，当前发布与网页均携带 OFL 声明。

@@ -16,7 +16,7 @@ async fn main {
   let env = { "MOON_HOME": sdk }
   let version = @shell.Cmd(moon, ["version", "--all"], env~).output()
   version.check()
-  if !version.stdout().contains("moonc v1.0.0-rc1+3c0520448 ") {
+  if !version.stdout().contains("moonc v1.0.0-rc3+59b6157b9 ") {
     fail("Use the pinned project SDK")
   }
   let checks = [

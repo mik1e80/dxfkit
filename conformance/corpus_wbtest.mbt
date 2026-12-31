@@ -386,6 +386,68 @@ test "语料加工检查：锚点" {
     if r.findings.any(f => f.check == "轮廓交叉") != cross_source {
       fail("Unexpected crossing audit for \{path}")
     }
+    // Candidate 0.3.6 fail-closed uncertainty: independently replayed
+    // all 47 files. Verify the location/category/count, not only the total.
+    let mut uncertainty_pairs = 0
+    for
+      (name, pairs) in [
+        ("hatches_1.dxf", 2),
+        ("multi_insert_with_attribs.dxf", 15),
+        ("text.dxf", 4),
+        ("text_negative_extrusion.dxf", 6),
+        ("text_oblique_rotate.dxf", 2),
+        ("uncommon.dxf", 1),
+        ("wipeout_door.dxf", 4),
+      ] {
+      if path.has_suffix("/" + name) || path.has_suffix("\\" + name) {
+        uncertainty_pairs = pairs
+      }
+    }
+    if path.has_suffix("xclip.dxf") {
+      // The exact expanded binary64 endpoint values can differ by an ULP
+      // between native libm and Wasm. Do not permit a platform-specific count:
+      // independently enumerate all represented pairs and compare exact
+      // integer determinant and squared-distance results to the public report.
+      let (definite, uncertain, self_crossed, count) = xclip_oracle(drawing)
+      let detail = join_problems(uncertain)
+      assert_true(count > 36)
+      assert_eq(definite, 45, msg=detail)
+      assert_eq(self_crossed, 0, msg=detail)
+      assert_true(uncertain.length() > 0, msg=detail)
+      let crossed = r.findings.filter(f => f.check == "轮廓交叉")
+      assert_eq(crossed.length(), 1, msg=detail)
+      assert_true(
+        crossed[0].message.contains("有 \{definite} 对"),
+        msg=detail,
+      )
+      uncertainty_pairs = uncertain.length()
+      println(
+        "xclip exact represented pairs: \{count} segments; \{definite} confirmed; \{uncertainty_pairs} uncertain" +
+        detail,
+      )
+    }
+    let ambiguous = r.findings.filter(f => {
+      f.message.contains("候选交叉处于数值舍入范围")
+    })
+    let uncertainty_diagnostic = "\{path}: expected \{uncertainty_pairs} uncertain crossing pairs; actual report:\n\{r.to_text()}"
+    assert_eq(
+      ambiguous.length(),
+      if uncertainty_pairs > 0 {
+        1
+      } else {
+        0
+      },
+      msg=uncertainty_diagnostic,
+    )
+    if uncertainty_pairs > 0 {
+      assert_eq(ambiguous[0].check, "检查覆盖")
+      assert_true(ambiguous[0].severity is @dxfkit.Warn)
+      assert_true(
+        ambiguous[0].message.contains("有 \{uncertainty_pairs} 对"),
+        msg=uncertainty_diagnostic,
+      )
+      assert_true(r.has_incomplete_checks())
+    }
     if path.has_suffix("multi_insert_with_attribs.dxf") {
       assert_false(r.findings.any(f => f.check == "自相交"))
       assert_true(r.to_text().contains("25 处轮廓没闭合"))
@@ -421,7 +483,7 @@ test "语料加工检查：锚点" {
   }
   assert_eq(fatal, 1)
   // Crossings between distinct selected entities and exclusion of paper paths change this count.
-  assert_eq(warn, 168)
+  assert_eq(warn, 176)
   assert_eq(info, 1)
 }
 

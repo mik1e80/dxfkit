@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "mik1e80/dxfkit"
 
 // Values
@@ -595,9 +595,7 @@ pub(all) struct R12SemanticReport {
   complete : Bool
 }
 
-pub struct R12ShxFont {
-  // private fields
-}
+type R12ShxFont
 pub fn R12ShxFont::bigfont_run(Self, Self, String, (Char) -> Int32?, max_work? : Int32) -> Result[R12GlyphRun, String]
 pub fn R12ShxFont::bigfont_vertical_run(Self, Self, String, (Char) -> Int32?, max_work? : Int32) -> Result[R12VerticalGlyphRun, String]
 pub fn R12ShxFont::glyph_run(Self, String, map? : (Char) -> Int32, max_work? : Int32) -> Result[R12GlyphRun, String]

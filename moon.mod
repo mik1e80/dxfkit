@@ -1,6 +1,6 @@
 name = "mik1e80/dxfkit"
 
-version = "0.3.5"
+version = "0.3.6"
 
 readme = "README.mbt.md"
 
