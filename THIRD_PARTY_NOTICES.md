@@ -118,3 +118,7 @@ ANSI_936 解码器使用 [WHATWG 固定提交的双字节映射索引](https://g
 ## 一页历史 PDF 的字体
 
 `output/pdf/dxfkit-submission-one-page.pdf` 的 0.2.1 历史说明仅重排字体，保留原发布源码和 CI 身份。当前 PDF 内嵌开源 Noto Sans CJK SC Regular/Bold 字体子集，原字体来源 [Noto CJK](https://github.com/notofonts/noto-cjk)，版权 © 2014–2021 Adobe（Debian 上游包另列 Google Corporation），SIL Open Font License 1.1；[全文与声明](output/pdf/NotoSansCJK-OFL.txt)随 PDF 分发。源 TTC 的 SHA-256 分别为 `b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a`、`faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb`，与字体内 OFL 元数据核对；只内嵌所需子集、不分发完整 TTC。可运行 `python scripts/build-submission-pdf.py --font-dir <已核验的Noto字体目录>`（PyMuPDF/fonttools），哈希不符拒绝重建。历史标签保持原状，当前发布与网页均携带 OFL 声明。
+
+## 开发工具：Acorn JavaScript 解析器
+
+`scripts/vendor/acorn/acorn.js` 是 [Acorn 8.19.0](https://github.com/acornjs/acorn) 官方 NPM 包的未修改 `dist/acorn.js`，用于构建阶段解析编译器输出的 JS token，**不随网页运行时代码加载**。MIT 许可及版权：[原 LICENSE](scripts/vendor/acorn/LICENSE)，[下载来源与完整性记录](scripts/vendor/acorn/provenance.json)。`scripts/canonicalize-compiled-js.cjs` 核对固定源码及许可 SHA-256，先解析实际产物、只规范等值 finite binary64 十进制 token，再解析并核对每个 token 及全部非数字字节；任何其他差异保留，由已有编译产物 diff 门禁失败。无运行时新增 MoonBit/NPM 依赖。

@@ -1,5 +1,6 @@
 // Lightweight checks only: document targets, current API wording, About data and PDF envelope.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+require('./canonicalize-compiled-js.cjs'); // reviewed Acorn bytes and negative controls
 const root=path.resolve(__dirname,'..');
 const docs=['examples/cad-r12/README.md','docs/advisor-20261113.md','examples/r12-validation/LICENSE.md','SECURITY.md','CONTRIBUTING.md','docs/security-20261107.md','README.md','README.mbt.md','COMPARISON.md','docs/submission.md','docs/resubmission-evidence.md','docs/verification-guide.md','docs/acceptance-0.2.0.md','docs/acceptance-0.2.1.md','docs/august-hackathon.md','docs/delivery-verification.md','docs/review-cases.md','docs/r12-profile.md','docs/resubmission-20261027.md','docs/review-response.md','examples/r12-validation/README.md','examples/r12-validation/EXTERNAL.md','examples/model-validation/README.md','examples/model-validation/SUMMARY.md','docs/r2-submission-20261022.md'];
 docs.push('THIRD_PARTY_NOTICES.md','docs/december-2026/baseline.md','docs/december-2026/evidence-index.md');

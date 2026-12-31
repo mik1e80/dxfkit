@@ -13,6 +13,7 @@
 | moonbitlang/x、moonbitlang/async | 按依赖自身Apache-2.0许可，固定版本见[复现配置](../reproduction.json) | 包来源、版本及原有版权；不宣称项目拥有依赖版权 |
 | [自建 R12 字体和样式案例](../examples/r12-semantics/README.md) | 字体、DXF、适配脚本及自建字体的整形数据采用 Apache-2.0 | HarfBuzz、bidi-js、unicode-properties 的 npm 包各使用自身 MIT 许可，系统 Arial 字体和外部 CAD 图纸仅作本地核对或索引，仓库无这些原件 |
 | 一页历史 PDF 内嵌 Noto Sans CJK SC Regular/Bold 子集 | SIL OFL-1.1 | [OFL 全文](../output/pdf/NotoSansCJK-OFL.txt)、[来源与摘要](../THIRD_PARTY_NOTICES.md#一页历史-pdf-的字体) |
+| 构建期 Acorn 8.19.0 (未修改发行文件) | MIT | [原许可](../scripts/vendor/acorn/LICENSE)、[固定来源和哈希](../scripts/vendor/acorn/provenance.json)；不加入网页运行时 |
 | FreeCAD、OpenSCAD、QCAD、NotoCAD、编译器和其他开发工具 | 仅记录实际使用的外部工具；不把工具本身改为项目许可证 | 工具版本、下载来源和导出设置；本仓库不分发CAD应用二进制 |
 
 47 份历史语料的原始下载提交未记录。逐文件清单已核对导入前的固定上游快照 `7c64bce52c9d60b9db2dad4d2793c1168c8d3f64`，并记录路径、blob、哈希及匹配方式。44 份字节一致，3 份仅有换行差异。新增第三方输入须先核实再分发授权，并记录上游提交、路径、许可和本地哈希。

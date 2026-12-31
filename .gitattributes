@@ -35,3 +35,9 @@ examples/r12-semantics/legacy-cad/*.csv text eol=lf
 
 # Preserve December regression input bytes for provenance and replay.
 examples/space-validation/models/*.dxf -text -whitespace
+
+# Preserve exact audited vendor source/license bytes; the canonical generated
+# browser bundle always uses UTF-8 LF, independent of checkout settings.
+scripts/vendor/acorn/** -text -whitespace
+web/dist/web.js text eol=lf
+output/pdf/NotoSansCJK-OFL.txt text eol=lf
